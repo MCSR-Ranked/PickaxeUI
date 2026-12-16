@@ -3,8 +3,10 @@ package com.mcsrranked.pickaxeui;
 import com.mcsrranked.pickaxeui.element.Component;
 import com.mcsrranked.pickaxeui.element.Container;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.util.Window;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
@@ -16,6 +18,7 @@ public abstract class PickaxeUIScreen extends Screen {
     private final Container popups = new Layer();
     private Component pressed;
     private boolean built;
+    private int uiScale = 1;
 
     protected PickaxeUIScreen(Screen parent, Text title) {
         super(title);
@@ -48,6 +51,14 @@ public abstract class PickaxeUIScreen extends Screen {
     }
 
     @Override
+    public void init(MinecraftClient client, int width, int height) {
+        Window window = client.getWindow();
+        double fit = Math.min(window.getFramebufferWidth() / 640.0, window.getFramebufferHeight() / 360.0);
+        this.uiScale = Math.max(1, (int) Math.floor(fit / 0.9));
+        super.init(client, window.getFramebufferWidth() / this.uiScale, window.getFramebufferHeight() / this.uiScale);
+    }
+
+    @Override
     protected void init() {
         this.root.setBounds(0, 0, this.width, this.height);
         this.popups.setBounds(0, 0, this.width, this.height);
@@ -61,14 +72,22 @@ public abstract class PickaxeUIScreen extends Screen {
 
     @Override
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
+        Window window = this.client.getWindow();
+        float factor = (float) (this.uiScale / window.getScaleFactor());
+        int uiMouseX = (int) Math.floor(this.client.mouse.getX() * this.width / window.getWidth());
+        int uiMouseY = (int) Math.floor(this.client.mouse.getY() * this.height / window.getHeight());
+
+        RenderSystem.pushMatrix();
+        RenderSystem.scalef(factor, factor, 1);
         this.renderBackground(matrices);
-        Component hovered = this.targetAt(mouseX, mouseY);
+        Component hovered = this.targetAt(uiMouseX, uiMouseY);
         this.root.updateHover(hovered);
         this.popups.updateHover(hovered);
-        UIRenderer renderer = new UIRenderer(matrices, this.textRenderer);
-        this.root.render(renderer, mouseX, mouseY, delta);
-        this.popups.render(renderer, mouseX, mouseY, delta);
-        super.render(matrices, mouseX, mouseY, delta);
+        UIRenderer renderer = new UIRenderer(matrices, this.textRenderer, this.uiScale);
+        this.root.render(renderer, uiMouseX, uiMouseY, delta);
+        this.popups.render(renderer, uiMouseX, uiMouseY, delta);
+        super.render(matrices, uiMouseX, uiMouseY, delta);
+        RenderSystem.popMatrix();
     }
 
     @Override
@@ -78,7 +97,9 @@ public abstract class PickaxeUIScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(double vanillaX, double vanillaY, int button) {
+        double mouseX = this.toUiX(vanillaX);
+        double mouseY = this.toUiY(vanillaY);
         Component target = this.targetAt(mouseX, mouseY);
         if (target == null && this.popups.hasChildren()) {
             this.closePopups();
@@ -92,7 +113,9 @@ public abstract class PickaxeUIScreen extends Screen {
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(double vanillaX, double vanillaY, int button) {
+        double mouseX = this.toUiX(vanillaX);
+        double mouseY = this.toUiY(vanillaY);
         Component released = this.pressed;
         this.pressed = null;
         if (released != null && released.mouseReleased(released.toLocalX(mouseX), released.toLocalY(mouseY), button)) return true;
@@ -100,14 +123,20 @@ public abstract class PickaxeUIScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+    public boolean mouseDragged(double vanillaX, double vanillaY, int button, double vanillaDeltaX, double vanillaDeltaY) {
+        double mouseX = this.toUiX(vanillaX);
+        double mouseY = this.toUiY(vanillaY);
+        double deltaX = this.toUiX(vanillaDeltaX);
+        double deltaY = this.toUiY(vanillaDeltaY);
         Component target = this.pressed;
         if (target != null && target.mouseDragged(target.toLocalX(mouseX), target.toLocalY(mouseY), button, deltaX, deltaY)) return true;
         return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+    public boolean mouseScrolled(double vanillaX, double vanillaY, double amount) {
+        double mouseX = this.toUiX(vanillaX);
+        double mouseY = this.toUiY(vanillaY);
         Component target = this.targetAt(mouseX, mouseY);
         if (target != null && target.isActive() && target.mouseScrolled(target.toLocalX(mouseX), target.toLocalY(mouseY), amount)) return true;
         return super.mouseScrolled(mouseX, mouseY, amount);
@@ -125,6 +154,14 @@ public abstract class PickaxeUIScreen extends Screen {
     @Override
     public void onClose() {
         if (this.client != null) this.client.openScreen(this.parent);
+    }
+
+    private double toUiX(double vanillaX) {
+        return vanillaX * this.width / this.client.getWindow().getScaledWidth();
+    }
+
+    private double toUiY(double vanillaY) {
+        return vanillaY * this.height / this.client.getWindow().getScaledHeight();
     }
 
     private Component targetAt(double mouseX, double mouseY) {

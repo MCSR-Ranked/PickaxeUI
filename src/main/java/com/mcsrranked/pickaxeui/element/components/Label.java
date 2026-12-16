@@ -4,7 +4,6 @@ import com.mcsrranked.pickaxeui.element.Component;
 import com.mcsrranked.pickaxeui.render.Colors;
 import com.mcsrranked.pickaxeui.render.Palette;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.text.StringRenderable;
 import net.minecraft.text.Text;
@@ -70,7 +69,7 @@ public class Label extends Component {
                 renderer.popClip();
                 break;
             case SCROLL:
-                double scale = MinecraftClient.getInstance().getWindow().getScaleFactor();
+                double scale = renderer.getPixelScale();
                 double offset = Math.round((textWidth - this.width) * scrollProgress() * scale) / scale;
                 renderer.pushClip(this.x, this.y, this.width, this.height);
                 this.draw(renderer, value, (float) (this.x - offset), textY);

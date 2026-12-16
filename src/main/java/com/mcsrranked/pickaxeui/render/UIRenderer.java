@@ -7,7 +7,6 @@ import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
-import net.minecraft.client.util.Window;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector4f;
 import net.minecraft.text.StringRenderable;
@@ -21,11 +20,13 @@ public class UIRenderer {
 
     private final MatrixStack matrices;
     private final TextRenderer textRenderer;
+    private final double pixelScale;
     private final Deque<int[]> clips = new ArrayDeque<>();
 
-    public UIRenderer(MatrixStack matrices, TextRenderer textRenderer) {
+    public UIRenderer(MatrixStack matrices, TextRenderer textRenderer, double pixelScale) {
         this.matrices = matrices;
         this.textRenderer = textRenderer;
+        this.pixelScale = pixelScale;
     }
 
     public MatrixStack getMatrices() {
@@ -36,16 +37,20 @@ public class UIRenderer {
         return this.textRenderer;
     }
 
+    public double getPixelScale() {
+        return this.pixelScale;
+    }
+
     public void pushClip(float x, float y, float width, float height) {
-        Window window = MinecraftClient.getInstance().getWindow();
-        double scale = window.getScaleFactor();
-        int framebufferHeight = window.getFramebufferHeight();
-        Vector4f corner = new Vector4f(x, y, 0, 1);
-        corner.transform(this.matrices.peek().getModel());
-        int left = (int) Math.round(corner.getX() * scale);
-        int right = (int) Math.round((corner.getX() + width) * scale);
-        int top = framebufferHeight - (int) Math.round(corner.getY() * scale);
-        int bottom = framebufferHeight - (int) Math.round((corner.getY() + height) * scale);
+        int framebufferHeight = MinecraftClient.getInstance().getWindow().getFramebufferHeight();
+        Vector4f topLeft = new Vector4f(x, y, 0, 1);
+        Vector4f bottomRight = new Vector4f(x + width, y + height, 0, 1);
+        topLeft.transform(this.matrices.peek().getModel());
+        bottomRight.transform(this.matrices.peek().getModel());
+        int left = (int) Math.round(topLeft.getX() * this.pixelScale);
+        int right = (int) Math.round(bottomRight.getX() * this.pixelScale);
+        int top = framebufferHeight - (int) Math.round(topLeft.getY() * this.pixelScale);
+        int bottom = framebufferHeight - (int) Math.round(bottomRight.getY() * this.pixelScale);
 
         int[] outer = this.clips.peek();
         int[] clip = outer == null
