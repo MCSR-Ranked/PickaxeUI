@@ -1,0 +1,139 @@
+package com.mcsrranked.pickaxeui.render;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BufferRenderer;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.util.Window;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.util.math.Vector4f;
+import net.minecraft.text.StringRenderable;
+import net.minecraft.util.math.Matrix4f;
+import org.lwjgl.opengl.GL11;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+public class UIRenderer {
+
+    private final MatrixStack matrices;
+    private final TextRenderer textRenderer;
+    private final Deque<int[]> clips = new ArrayDeque<>();
+
+    public UIRenderer(MatrixStack matrices, TextRenderer textRenderer) {
+        this.matrices = matrices;
+        this.textRenderer = textRenderer;
+    }
+
+    public MatrixStack getMatrices() {
+        return this.matrices;
+    }
+
+    public TextRenderer getTextRenderer() {
+        return this.textRenderer;
+    }
+
+    public void pushClip(float x, float y, float width, float height) {
+        Window window = MinecraftClient.getInstance().getWindow();
+        double scale = window.getScaleFactor();
+        int framebufferHeight = window.getFramebufferHeight();
+        Vector4f corner = new Vector4f(x, y, 0, 1);
+        corner.transform(this.matrices.peek().getModel());
+        int left = (int) Math.round(corner.getX() * scale);
+        int right = (int) Math.round((corner.getX() + width) * scale);
+        int top = framebufferHeight - (int) Math.round(corner.getY() * scale);
+        int bottom = framebufferHeight - (int) Math.round((corner.getY() + height) * scale);
+
+        int[] outer = this.clips.peek();
+        int[] clip = outer == null
+                ? new int[]{left, bottom, right, top}
+                : new int[]{Math.max(left, outer[0]), Math.max(bottom, outer[1]), Math.min(right, outer[2]), Math.min(top, outer[3])};
+        this.clips.push(clip);
+        applyClip(clip);
+    }
+
+    public void popClip() {
+        this.clips.pop();
+        int[] outer = this.clips.peek();
+        if (outer == null) {
+            GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        } else {
+            applyClip(outer);
+        }
+    }
+
+    private static void applyClip(int[] clip) {
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(clip[0], clip[1], Math.max(0, clip[2] - clip[0]), Math.max(0, clip[3] - clip[1]));
+    }
+
+    public void fill(float x1, float y1, float x2, float y2, int color) {
+        this.quad(x1, y1, x2, y2, color, color, color, color);
+    }
+
+    public void horizontalGradient(float x1, float y1, float x2, float y2, int left, int right) {
+        this.quad(x1, y1, x2, y2, left, right, right, left);
+    }
+
+    public void verticalGradient(float x1, float y1, float x2, float y2, int top, int bottom) {
+        this.quad(x1, y1, x2, y2, top, top, bottom, bottom);
+    }
+
+    public void diagonalOutline(float x1, float y1, float x2, float y2, int from, int to, Edge open) {
+        float span = (x2 - x1) + (y2 - y1);
+        int topRight = Colors.lerp(from, to, (x2 - x1) / span);
+        int bottomLeft = Colors.lerp(from, to, (y2 - y1) / span);
+        float sideTop = y1;
+        float sideBottom = y2;
+        if (open != Edge.TOP) {
+            this.horizontalGradient(x1, y1, x2, y1 + 1, from, topRight);
+            sideTop++;
+        }
+        if (open != Edge.BOTTOM) {
+            this.horizontalGradient(x1, y2 - 1, x2, y2, bottomLeft, to);
+            sideBottom--;
+        }
+        if (open != Edge.LEFT) {
+            this.verticalGradient(x1, sideTop, x1 + 1, sideBottom, from, bottomLeft);
+        }
+        if (open != Edge.RIGHT) {
+            this.verticalGradient(x2 - 1, sideTop, x2, sideBottom, topRight, to);
+        }
+    }
+
+    public void text(StringRenderable text, float x, float y, int color) {
+        if ((color >>> 24) < 4) return;
+        this.textRenderer.draw(this.matrices, text, x, y, color);
+    }
+
+    public void text(StringRenderable text, float x, float y, int color, int shadowColor) {
+        this.text(text, x + 1, y + 1, shadowColor);
+        this.text(text, x, y, color);
+    }
+
+    private void quad(float x1, float y1, float x2, float y2, int topLeft, int topRight, int bottomRight, int bottomLeft) {
+        Matrix4f model = this.matrices.peek().getModel();
+        BufferBuilder buffer = Tessellator.getInstance().getBuffer();
+        RenderSystem.enableBlend();
+        RenderSystem.disableTexture();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.shadeModel(GL11.GL_SMOOTH);
+        buffer.begin(GL11.GL_QUADS, VertexFormats.POSITION_COLOR);
+        vertex(buffer, model, x1, y2, bottomLeft);
+        vertex(buffer, model, x2, y2, bottomRight);
+        vertex(buffer, model, x2, y1, topRight);
+        vertex(buffer, model, x1, y1, topLeft);
+        buffer.end();
+        BufferRenderer.draw(buffer);
+        RenderSystem.shadeModel(GL11.GL_FLAT);
+        RenderSystem.enableTexture();
+        RenderSystem.disableBlend();
+    }
+
+    private static void vertex(BufferBuilder buffer, Matrix4f model, float x, float y, int argb) {
+        buffer.vertex(model, x, y, 0).color(argb >> 16 & 0xFF, argb >> 8 & 0xFF, argb & 0xFF, argb >>> 24).next();
+    }
+}

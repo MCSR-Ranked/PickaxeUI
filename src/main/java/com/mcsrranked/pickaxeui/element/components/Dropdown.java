@@ -1,0 +1,165 @@
+package com.mcsrranked.pickaxeui.element.components;
+
+import com.mcsrranked.pickaxeui.PickaxeUIScreen;
+import com.mcsrranked.pickaxeui.element.Component;
+import com.mcsrranked.pickaxeui.element.Container;
+import com.mcsrranked.pickaxeui.render.Colors;
+import com.mcsrranked.pickaxeui.render.Edge;
+import com.mcsrranked.pickaxeui.render.Palette;
+import com.mcsrranked.pickaxeui.render.UIRenderer;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+public class Dropdown<T> extends Button {
+
+    private static final int ROW_HEIGHT = 16;
+    private static final int CHEVRON_SPACE = 10;
+
+    private final List<T> options;
+    private final Supplier<T> value;
+    private final Consumer<T> onSelect;
+    private final OptionList list = new OptionList();
+    private Function<T, Text> formatter = option -> new LiteralText(String.valueOf(option));
+
+    public Dropdown(List<T> options, Supplier<T> value, Consumer<T> onSelect) {
+        super(new LiteralText(""));
+        this.options = options;
+        this.value = value;
+        this.onSelect = onSelect;
+        this.setAnchor(Edge.TOP);
+        this.setText(() -> this.formatter.apply(this.value.get()));
+        this.getLabel().setAlign(Label.Align.LEFT);
+        this.setOnPress(button -> this.toggle());
+        this.setSelected(this::isOpen);
+    }
+
+    public Dropdown<T> setFormatter(Function<T, Text> formatter) {
+        this.formatter = formatter;
+        return this;
+    }
+
+    public boolean isOpen() {
+        return this.list.getParent() != null;
+    }
+
+    @Override
+    protected float getTextInsetRight() {
+        return CHEVRON_SPACE;
+    }
+
+    private void toggle() {
+        PickaxeUIScreen screen = PickaxeUIScreen.current();
+        if (screen == null) return;
+        if (this.isOpen()) {
+            screen.closePopup(this.list);
+            return;
+        }
+
+        this.list.clear();
+        for (T option : this.options) {
+            this.list.add(new OptionRow(option));
+        }
+        float listHeight = this.options.size() * ROW_HEIGHT + 2;
+        float screenX = (float) this.toScreenX(this.x);
+        float screenY = (float) this.toScreenY(this.y);
+        boolean roomBelow = screenY + this.height + listHeight <= screen.height;
+        boolean roomAbove = screenY - listHeight >= 0;
+        boolean up = this.getAnchor() == Edge.BOTTOM ? roomAbove || !roomBelow : !roomBelow && roomAbove;
+        this.list.setBounds(screenX, up ? screenY - listHeight : screenY + this.height, this.width, listHeight);
+        this.list.layoutRows();
+        screen.openPopup(this.list);
+    }
+
+    @Override
+    public void render(UIRenderer renderer, int mouseX, int mouseY, float delta) {
+        super.render(renderer, mouseX, mouseY, delta);
+        boolean pointsUp = (this.getAnchor() == Edge.BOTTOM) != this.isOpen();
+        float chevronX = this.x + this.width - 9 - this.getAnchor().getDx();
+        float chevronY = (float) Math.floor(this.y + (this.height - 3) / 2) - this.getAnchor().getDy();
+        int color = this.isActive() ? Palette.WHITE : Colors.withAlpha(Palette.SMOKE, 0.45F);
+        for (int i = 0; i < 3; i++) {
+            float rowY = chevronY + (pointsUp ? 2 - i : i);
+            renderer.fill(chevronX + i, rowY, chevronX + 5 - i, rowY + 1, color);
+        }
+    }
+
+    private class OptionList extends Container {
+
+        private void layoutRows() {
+            int index = 0;
+            for (Component row : this.getChildren()) {
+                row.setBounds(0, index * ROW_HEIGHT, this.width - 2, ROW_HEIGHT);
+                index++;
+            }
+        }
+
+        @Override
+        public float getContentX() {
+            return this.x + 1;
+        }
+
+        @Override
+        public float getContentY() {
+            return this.y + 1;
+        }
+
+        @Override
+        protected void renderSelf(UIRenderer renderer, int mouseX, int mouseY, float delta) {
+            float right = this.x + this.width;
+            float bottom = this.y + this.height;
+            renderer.fill(this.x, this.y, right, bottom, Colors.withAlpha(Palette.REFRESH_BLACK, 0.85F));
+            int borderColor = Colors.withAlpha(Palette.SMOKE, 0.15F);
+            renderer.fill(this.x, this.y, right, this.y + 1, borderColor);
+            renderer.fill(this.x, bottom - 1, right, bottom, borderColor);
+            renderer.fill(this.x, this.y + 1, this.x + 1, bottom - 1, borderColor);
+            renderer.fill(right - 1, this.y + 1, right, bottom - 1, borderColor);
+        }
+    }
+
+    private class OptionRow extends Component {
+
+        private final T option;
+        private final Label label;
+
+        private OptionRow(T option) {
+            this.option = option;
+            this.label = new Label(Dropdown.this.formatter.apply(option));
+        }
+
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            if (button != 0) return false;
+            MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            Dropdown.this.onSelect.accept(this.option);
+            PickaxeUIScreen screen = PickaxeUIScreen.current();
+            if (screen != null) screen.closePopup(Dropdown.this.list);
+            return true;
+        }
+
+        @Override
+        public void render(UIRenderer renderer, int mouseX, int mouseY, float delta) {
+            boolean selected = Objects.equals(this.option, Dropdown.this.value.get());
+            float right = this.x + this.width;
+            float bottom = this.y + this.height;
+            if (selected) renderer.fill(this.x, this.y, this.x + 2, bottom, Palette.SHINY_GREEN);
+
+            float hover = this.getHoverProgress();
+            if (hover > 0) {
+                renderer.diagonalOutline(this.x + (selected ? 2 : 0), this.y, right, bottom,
+                        Colors.withAlpha(Palette.WHITE, hover), Colors.withAlpha(Palette.SMOKE, hover), selected ? Edge.LEFT : null);
+            }
+
+            this.label.setBounds(this.x + 6, this.y, this.width - 10, this.height);
+            this.label.render(renderer, mouseX, mouseY, delta);
+        }
+    }
+}

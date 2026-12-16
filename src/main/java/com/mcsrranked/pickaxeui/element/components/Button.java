@@ -1,0 +1,145 @@
+package com.mcsrranked.pickaxeui.element.components;
+
+import com.mcsrranked.pickaxeui.element.Component;
+import com.mcsrranked.pickaxeui.render.Colors;
+import com.mcsrranked.pickaxeui.render.Edge;
+import com.mcsrranked.pickaxeui.render.Palette;
+import com.mcsrranked.pickaxeui.render.UIRenderer;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+public class Button extends Component {
+
+    private static final int BAR_SIZE = 2;
+    private static final float REST_OUTLINE_ALPHA = 0.15F;
+
+    private final Label label;
+    private Edge anchor = Edge.BOTTOM;
+    private Fill fill = Fill.DARK;
+    private boolean restOutline = true;
+    private BooleanSupplier selected = () -> false;
+    private Consumer<Button> onPress = button -> {};
+
+    public Button(Text text) {
+        this.label = new Label(text).setAlign(Label.Align.CENTER);
+    }
+
+    public Button setText(Supplier<Text> text) {
+        this.label.setText(text);
+        return this;
+    }
+
+    public Button setAnchor(Edge anchor) {
+        this.anchor = anchor;
+        return this;
+    }
+
+    public Button setFill(Fill fill) {
+        this.fill = fill;
+        return this;
+    }
+
+    public Button setRestOutline(boolean restOutline) {
+        this.restOutline = restOutline;
+        return this;
+    }
+
+    public Button setSelected(BooleanSupplier selected) {
+        this.selected = selected;
+        return this;
+    }
+
+    public Button setOnPress(Consumer<Button> onPress) {
+        this.onPress = onPress;
+        return this;
+    }
+
+    public Edge getAnchor() {
+        return this.anchor;
+    }
+
+    public Label getLabel() {
+        return this.label;
+    }
+
+    protected float getTextInsetRight() {
+        return 0;
+    }
+
+    public boolean isSelected() {
+        return this.selected.getAsBoolean();
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) return false;
+        MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        this.onPress.accept(this);
+        return true;
+    }
+
+    @Override
+    public void render(UIRenderer renderer, int mouseX, int mouseY, float delta) {
+        boolean active = this.isActive();
+        Edge anchor = this.anchor;
+        float right = this.x + this.width;
+        float bottom = this.y + this.height;
+        if (this.fill != Fill.NONE) {
+            float alpha = this.fill.alpha;
+            renderer.fill(this.x, this.y, right, bottom, Colors.withAlpha(this.fill.color, active ? alpha : alpha / 2));
+        }
+
+        float rest = this.restOutline ? REST_OUTLINE_ALPHA : 0;
+        float outline = active ? rest + (1 - rest) * this.getHoverProgress() : rest / 2;
+        if (outline > 0) this.renderOutline(renderer, anchor, outline);
+
+        int bar = this.isSelected() ? Palette.SHINY_GREEN : Colors.withAlpha(Palette.SMOKE, 0.5F);
+        if (!active) bar = Colors.withAlpha(bar, 0.5F);
+        switch (anchor) {
+            case TOP:
+                renderer.fill(this.x, this.y, right, this.y + BAR_SIZE, bar);
+                break;
+            case BOTTOM:
+                renderer.fill(this.x, bottom - BAR_SIZE, right, bottom, bar);
+                break;
+            case LEFT:
+                renderer.fill(this.x, this.y, this.x + BAR_SIZE, bottom, bar);
+                break;
+            case RIGHT:
+                renderer.fill(right - BAR_SIZE, this.y, right, bottom, bar);
+                break;
+        }
+
+        this.label.setActive(active);
+        this.label.setBounds(this.x + 4 - anchor.getDx(), this.y - anchor.getDy(), this.width - 8 - this.getTextInsetRight(), this.height);
+        this.label.render(renderer, mouseX, mouseY, delta);
+    }
+
+    private void renderOutline(UIRenderer renderer, Edge anchor, float alpha) {
+        float left = this.x + (anchor == Edge.LEFT ? BAR_SIZE : 0);
+        float top = this.y + (anchor == Edge.TOP ? BAR_SIZE : 0);
+        float right = this.x + this.width - (anchor == Edge.RIGHT ? BAR_SIZE : 0);
+        float bottom = this.y + this.height - (anchor == Edge.BOTTOM ? BAR_SIZE : 0);
+        renderer.diagonalOutline(left, top, right, bottom, Colors.withAlpha(Palette.WHITE, alpha), Colors.withAlpha(Palette.SMOKE, alpha), anchor);
+    }
+
+    public enum Fill {
+        DARK(Palette.DARK, 0.6F),
+        RAISED(0xFF2E2E2E, 0.7F),
+        NONE(0, 0);
+
+        private final int color;
+        private final float alpha;
+
+        Fill(int color, float alpha) {
+            this.color = color;
+            this.alpha = alpha;
+        }
+    }
+}

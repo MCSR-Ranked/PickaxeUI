@@ -1,0 +1,124 @@
+package com.mcsrranked.pickaxeui.element;
+
+import com.mcsrranked.pickaxeui.render.AnimatedValue;
+import com.mcsrranked.pickaxeui.render.UIRenderer;
+
+public abstract class Component {
+
+    protected float x;
+    protected float y;
+    protected float width;
+    protected float height;
+    private boolean visible = true;
+    private boolean active = true;
+    private boolean hovered;
+    private final AnimatedValue hover = new AnimatedValue(0);
+    private Container parent;
+
+    public void setBounds(float x, float y, float width, float height) {
+        this.x = x;
+        this.y = y;
+        this.width = width;
+        this.height = height;
+    }
+
+    public float getX() {
+        return this.x;
+    }
+
+    public float getY() {
+        return this.y;
+    }
+
+    public float getWidth() {
+        return this.width;
+    }
+
+    public float getHeight() {
+        return this.height;
+    }
+
+    public boolean isVisible() {
+        return this.visible;
+    }
+
+    public void setVisible(boolean visible) {
+        this.visible = visible;
+    }
+
+    public boolean isActive() {
+        return this.active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    public boolean isHovered() {
+        return this.hovered;
+    }
+
+    public void updateHover(Component hovered) {
+        boolean isHovered = this == hovered && this.active;
+        if (this.hovered == isHovered) return;
+        this.hovered = isHovered;
+        this.hover.animateTo(isHovered ? 1 : 0, 50);
+    }
+
+    public float getHoverProgress() {
+        return this.hover.get();
+    }
+
+    public Container getParent() {
+        return this.parent;
+    }
+
+    void setParent(Container parent) {
+        this.parent = parent;
+    }
+
+    public double toLocalX(double screenX) {
+        return this.parent == null ? screenX : this.parent.toLocalX(screenX) - this.parent.getContentX();
+    }
+
+    public double toLocalY(double screenY) {
+        return this.parent == null ? screenY : this.parent.toLocalY(screenY) - this.parent.getContentY();
+    }
+
+    public double toScreenX(double localX) {
+        return this.parent == null ? localX : this.parent.toScreenX(localX + this.parent.getContentX());
+    }
+
+    public double toScreenY(double localY) {
+        return this.parent == null ? localY : this.parent.toScreenY(localY + this.parent.getContentY());
+    }
+
+    public boolean contains(double mouseX, double mouseY) {
+        return mouseX >= this.x && mouseX < this.x + this.width && mouseY >= this.y && mouseY < this.y + this.height;
+    }
+
+    public Component componentAt(double mouseX, double mouseY) {
+        return this.visible && this.contains(mouseX, mouseY) ? this : null;
+    }
+
+    public abstract void render(UIRenderer renderer, int mouseX, int mouseY, float delta);
+
+    public void tick() {
+    }
+
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return false;
+    }
+
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        return false;
+    }
+
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        return false;
+    }
+
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        return false;
+    }
+}

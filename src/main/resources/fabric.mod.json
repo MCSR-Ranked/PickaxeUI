@@ -13,13 +13,9 @@
   },
   "license": "GPL-3.0",
   "environment": "client",
-  "entrypoints": {
-    "main": [
-      "com.mcsrranked.pickaxeui.PickaxeUI"
-    ]
-  },
   "mixins": [
-    "pickaxeui.mixins.json"
+    "pickaxeui.mixins.json",
+    "pickaxeui.test.mixins.json"
   ],
   "accessWidener": "pickaxeui.accesswidener",
   "depends": {
