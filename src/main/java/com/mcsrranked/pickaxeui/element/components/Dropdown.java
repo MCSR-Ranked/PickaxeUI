@@ -117,11 +117,7 @@ public class Dropdown<T> extends Button {
             float right = this.x + this.width;
             float bottom = this.y + this.height;
             renderer.fill(this.x, this.y, right, bottom, Colors.withAlpha(Palette.REFRESH_BLACK, 0.85F));
-            int borderColor = Colors.withAlpha(Palette.SMOKE, 0.15F);
-            renderer.fill(this.x, this.y, right, this.y + 1, borderColor);
-            renderer.fill(this.x, bottom - 1, right, bottom, borderColor);
-            renderer.fill(this.x, this.y + 1, this.x + 1, bottom - 1, borderColor);
-            renderer.fill(right - 1, this.y + 1, right, bottom - 1, borderColor);
+            renderer.outline(this.x, this.y, right, bottom, Colors.withAlpha(Palette.SMOKE, 0.15F));
         }
     }
 

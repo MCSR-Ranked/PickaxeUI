@@ -9,9 +9,12 @@ import net.minecraft.text.StringRenderable;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 public class Label extends Component {
+
+    public static final int LINE_HEIGHT = 10;
 
     private Supplier<Text> text;
     private Style style = Style.PRIMARY;
@@ -46,14 +49,22 @@ public class Label extends Component {
     public void render(UIRenderer renderer, int mouseX, int mouseY, float delta) {
         Text value = this.text.get();
         TextRenderer textRenderer = renderer.getTextRenderer();
+
+        if (this.overflow == Overflow.WRAP) {
+            List<StringRenderable> lines = textRenderer.wrapLines(value, (int) this.width);
+            float lineY = renderer.snap(this.y + (this.height - (lines.size() * LINE_HEIGHT - 2)) / 2);
+            for (StringRenderable line : lines) {
+                this.draw(renderer, line, this.alignedX(renderer, textRenderer.getWidth(line)), lineY);
+                lineY += LINE_HEIGHT;
+            }
+            return;
+        }
+
         int textWidth = textRenderer.getWidth(value);
-        float textY = (float) Math.floor(this.y + (this.height - 8) / 2);
+        float textY = renderer.snap(this.y + (this.height - 8) / 2);
 
         if (textWidth <= this.width) {
-            float textX = this.x;
-            if (this.align == Align.CENTER) textX = (float) Math.floor(this.x + (this.width - textWidth) / 2);
-            if (this.align == Align.RIGHT) textX = this.x + this.width - textWidth;
-            this.draw(renderer, value, textX, textY);
+            this.draw(renderer, value, this.alignedX(renderer, textWidth), textY);
             return;
         }
 
@@ -76,6 +87,12 @@ public class Label extends Component {
                 renderer.popClip();
                 break;
         }
+    }
+
+    private float alignedX(UIRenderer renderer, int textWidth) {
+        if (this.align == Align.CENTER) return renderer.snap(this.x + (this.width - textWidth) / 2);
+        if (this.align == Align.RIGHT) return this.x + this.width - textWidth;
+        return this.x;
     }
 
     private void draw(UIRenderer renderer, StringRenderable value, float x, float y) {
@@ -114,6 +131,7 @@ public class Label extends Component {
     public enum Overflow {
         CLIP,
         ELLIPSIS,
-        SCROLL
+        SCROLL,
+        WRAP
     }
 }

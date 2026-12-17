@@ -41,6 +41,10 @@ public class UIRenderer {
         return this.pixelScale;
     }
 
+    public float snap(double value) {
+        return (float) (Math.floor(value * this.pixelScale) / this.pixelScale);
+    }
+
     public void pushClip(float x, float y, float width, float height) {
         int framebufferHeight = MinecraftClient.getInstance().getWindow().getFramebufferHeight();
         Vector4f topLeft = new Vector4f(x, y, 0, 1);
@@ -85,6 +89,13 @@ public class UIRenderer {
 
     public void verticalGradient(float x1, float y1, float x2, float y2, int top, int bottom) {
         this.quad(x1, y1, x2, y2, top, top, bottom, bottom);
+    }
+
+    public void outline(float x1, float y1, float x2, float y2, int color) {
+        this.fill(x1, y1, x2, y1 + 1, color);
+        this.fill(x1, y2 - 1, x2, y2, color);
+        this.fill(x1, y1 + 1, x1 + 1, y2 - 1, color);
+        this.fill(x2 - 1, y1 + 1, x2, y2 - 1, color);
     }
 
     public void diagonalOutline(float x1, float y1, float x2, float y2, int from, int to, Edge open) {

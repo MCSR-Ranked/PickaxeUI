@@ -2,6 +2,7 @@ package com.mcsrranked.pickaxeui;
 
 import com.mcsrranked.pickaxeui.element.Component;
 import com.mcsrranked.pickaxeui.element.Container;
+import com.mcsrranked.pickaxeui.element.components.Tooltip;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
@@ -16,6 +17,7 @@ public abstract class PickaxeUIScreen extends Screen {
     private final Screen parent;
     private final Container root = new Layer();
     private final Container popups = new Layer();
+    private final Tooltip tooltip = new Tooltip();
     private Component pressed;
     private boolean built;
     private int uiScale = 1;
@@ -74,19 +76,31 @@ public abstract class PickaxeUIScreen extends Screen {
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         Window window = this.client.getWindow();
         float factor = (float) (this.uiScale / window.getScaleFactor());
-        int uiMouseX = (int) Math.floor(this.client.mouse.getX() * this.width / window.getWidth());
-        int uiMouseY = (int) Math.floor(this.client.mouse.getY() * this.height / window.getHeight());
+        double preciseMouseX = Math.floor(this.client.mouse.getX() * window.getFramebufferWidth() / window.getWidth()) / this.uiScale;
+        double preciseMouseY = Math.floor(this.client.mouse.getY() * window.getFramebufferHeight() / window.getHeight()) / this.uiScale;
+        int uiMouseX = (int) Math.floor(preciseMouseX);
+        int uiMouseY = (int) Math.floor(preciseMouseY);
 
         RenderSystem.pushMatrix();
         RenderSystem.scalef(factor, factor, 1);
         this.renderBackground(matrices);
-        Component hovered = this.targetAt(uiMouseX, uiMouseY);
+        Component hovered = this.targetAt(preciseMouseX, preciseMouseY);
         this.root.updateHover(hovered);
         this.popups.updateHover(hovered);
         UIRenderer renderer = new UIRenderer(matrices, this.textRenderer, this.uiScale);
         this.root.render(renderer, uiMouseX, uiMouseY, delta);
-        this.popups.render(renderer, uiMouseX, uiMouseY, delta);
         super.render(matrices, uiMouseX, uiMouseY, delta);
+
+        matrices.push();
+        matrices.translate(0, 0, 300);
+        this.popups.render(renderer, uiMouseX, uiMouseY, delta);
+        Text tooltipText = hovered == null ? null : hovered.getTooltip();
+        if (tooltipText != null) {
+            this.tooltip.place(renderer, tooltipText, hovered, preciseMouseX, preciseMouseY, this.width, this.height);
+            matrices.translate(0, 0, 100);
+            this.tooltip.render(renderer, uiMouseX, uiMouseY, delta);
+        }
+        matrices.pop();
         RenderSystem.popMatrix();
     }
 

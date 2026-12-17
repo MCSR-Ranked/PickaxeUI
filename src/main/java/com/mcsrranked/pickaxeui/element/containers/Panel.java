@@ -58,7 +58,7 @@ public class Panel extends Container {
 
         if (this.title != null) {
             float headerBottom = this.y + HEADER_HEIGHT;
-            renderer.fill(this.x, this.y, right, headerBottom, Colors.withAlpha(Palette.REFRESH_BLACK, 0.5F));
+            renderer.fill(this.x, this.y, right, headerBottom, Colors.withAlpha(Palette.REFRESH_BLACK, 0.95F));
             if (this.headerOutline) {
                 renderer.diagonalOutline(this.x, this.y, right, headerBottom,
                         Colors.withAlpha(Palette.WHITE, HEADER_OUTLINE_ALPHA), Colors.withAlpha(Palette.SMOKE, HEADER_OUTLINE_ALPHA), null);
@@ -68,11 +68,7 @@ public class Panel extends Container {
         }
 
         if (this.border) {
-            int borderColor = Colors.withAlpha(Palette.SMOKE, 0.15F);
-            renderer.fill(this.x, this.y, right, this.y + 1, borderColor);
-            renderer.fill(this.x, bottom - 1, right, bottom, borderColor);
-            renderer.fill(this.x, this.y + 1, this.x + 1, bottom - 1, borderColor);
-            renderer.fill(right - 1, this.y + 1, right, bottom - 1, borderColor);
+            renderer.outline(this.x, this.y, right, bottom, Colors.withAlpha(Palette.SMOKE, 0.15F));
         }
     }
 }

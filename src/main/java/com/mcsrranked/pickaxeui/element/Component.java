@@ -1,7 +1,11 @@
 package com.mcsrranked.pickaxeui.element;
 
 import com.mcsrranked.pickaxeui.render.AnimatedValue;
+import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
+import net.minecraft.text.Text;
+
+import java.util.function.Supplier;
 
 public abstract class Component {
 
@@ -14,6 +18,8 @@ public abstract class Component {
     private boolean hovered;
     private final AnimatedValue hover = new AnimatedValue(0);
     private Container parent;
+    private Supplier<Text> tooltip;
+    private Edge tooltipEdge;
 
     public void setBounds(float x, float y, float width, float height) {
         this.x = x;
@@ -67,6 +73,22 @@ public abstract class Component {
 
     public float getHoverProgress() {
         return this.hover.get();
+    }
+
+    public void setTooltip(Supplier<Text> tooltip) {
+        this.tooltip = tooltip;
+    }
+
+    public Text getTooltip() {
+        return this.tooltip == null ? null : this.tooltip.get();
+    }
+
+    public void setTooltipEdge(Edge tooltipEdge) {
+        this.tooltipEdge = tooltipEdge;
+    }
+
+    public Edge getTooltipEdge() {
+        return this.tooltipEdge;
     }
 
     public Container getParent() {

@@ -8,6 +8,7 @@ import com.mcsrranked.test.page.ButtonPage;
 import com.mcsrranked.test.page.DropdownPage;
 import com.mcsrranked.test.page.PanelPage;
 import com.mcsrranked.test.page.TestPage;
+import com.mcsrranked.test.page.TooltipPage;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.LiteralText;
@@ -18,7 +19,7 @@ import java.util.List;
 
 public class TestScreen extends PickaxeUIScreen {
 
-    private final List<TestPage> pages = Arrays.asList(new ButtonPage(), new DropdownPage(), new PanelPage(), new AnchorPage());
+    private final List<TestPage> pages = Arrays.asList(new ButtonPage(), new DropdownPage(), new TooltipPage(), new PanelPage(), new AnchorPage());
     private final List<Button> tabs = new ArrayList<>();
     private TestPage page;
 
