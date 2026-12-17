@@ -79,6 +79,13 @@ public abstract class Container extends Component {
     }
 
     @Override
+    public void collectFocusable(List<Component> focusable) {
+        if (!this.isVisible()) return;
+        super.collectFocusable(focusable);
+        this.children.forEach(child -> child.collectFocusable(focusable));
+    }
+
+    @Override
     public void tick() {
         this.children.forEach(Component::tick);
     }

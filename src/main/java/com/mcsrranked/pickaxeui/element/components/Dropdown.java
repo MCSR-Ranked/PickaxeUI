@@ -22,7 +22,6 @@ import java.util.function.Supplier;
 public class Dropdown<T> extends Button {
 
     private static final int ROW_HEIGHT = 16;
-    private static final int CHEVRON_SPACE = 10;
 
     private final List<T> options;
     private final Supplier<T> value;
@@ -53,7 +52,7 @@ public class Dropdown<T> extends Button {
 
     @Override
     protected float getTextInsetRight() {
-        return CHEVRON_SPACE;
+        return 10;
     }
 
     private void toggle() {

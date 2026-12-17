@@ -5,6 +5,7 @@ import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
 import net.minecraft.text.Text;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 public abstract class Component {
@@ -16,6 +17,7 @@ public abstract class Component {
     private boolean visible = true;
     private boolean active = true;
     private boolean hovered;
+    private boolean focused;
     private final AnimatedValue hover = new AnimatedValue(0);
     private Container parent;
     private Supplier<Text> tooltip;
@@ -58,6 +60,26 @@ public abstract class Component {
 
     public void setActive(boolean active) {
         this.active = active;
+    }
+
+    public boolean isShowing() {
+        return this.visible && (this.parent == null || this.parent.isShowing());
+    }
+
+    public boolean isFocusable() {
+        return false;
+    }
+
+    public boolean isFocused() {
+        return this.focused;
+    }
+
+    public void setFocused(boolean focused) {
+        this.focused = focused;
+    }
+
+    public void collectFocusable(List<Component> focusable) {
+        if (this.visible && this.active && this.isFocusable()) focusable.add(this);
     }
 
     public boolean isHovered() {
@@ -141,6 +163,14 @@ public abstract class Component {
     }
 
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        return false;
+    }
+
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        return false;
+    }
+
+    public boolean charTyped(char chr, int modifiers) {
         return false;
     }
 }

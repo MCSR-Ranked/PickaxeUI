@@ -135,6 +135,8 @@ public class UIRenderer {
         BufferBuilder buffer = Tessellator.getInstance().getBuffer();
         RenderSystem.enableBlend();
         RenderSystem.disableTexture();
+        //need to disable alpha test or GL will delete some outlines?
+        RenderSystem.disableAlphaTest();
         RenderSystem.defaultBlendFunc();
         RenderSystem.shadeModel(GL11.GL_SMOOTH);
         buffer.begin(GL11.GL_QUADS, VertexFormats.POSITION_COLOR);

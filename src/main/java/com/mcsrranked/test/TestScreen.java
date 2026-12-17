@@ -6,6 +6,7 @@ import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.test.page.AnchorPage;
 import com.mcsrranked.test.page.ButtonPage;
 import com.mcsrranked.test.page.DropdownPage;
+import com.mcsrranked.test.page.InputFieldPage;
 import com.mcsrranked.test.page.PanelPage;
 import com.mcsrranked.test.page.TestPage;
 import com.mcsrranked.test.page.TooltipPage;
@@ -19,7 +20,7 @@ import java.util.List;
 
 public class TestScreen extends PickaxeUIScreen {
 
-    private final List<TestPage> pages = Arrays.asList(new ButtonPage(), new DropdownPage(), new TooltipPage(), new PanelPage(), new AnchorPage());
+    private final List<TestPage> pages = Arrays.asList(new ButtonPage(), new DropdownPage(), new InputFieldPage(), new TooltipPage(), new PanelPage(), new AnchorPage());
     private final List<Button> tabs = new ArrayList<>();
     private TestPage page;
 

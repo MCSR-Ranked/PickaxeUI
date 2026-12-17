@@ -17,7 +17,6 @@ import java.util.function.Supplier;
 public class Button extends Component {
 
     private static final int BAR_SIZE = 2;
-    private static final float REST_OUTLINE_ALPHA = 0.15F;
 
     private final Label label;
     private Edge anchor = Edge.BOTTOM;
@@ -95,7 +94,7 @@ public class Button extends Component {
             renderer.fill(this.x, this.y, right, bottom, Colors.withAlpha(this.fill.color, active ? alpha : alpha / 2));
         }
 
-        float rest = this.restOutline ? REST_OUTLINE_ALPHA : 0;
+        float rest = this.restOutline ? 0.15F : 0;
         float outline = active ? rest + (1 - rest) * this.getHoverProgress() : rest / 2;
         if (outline > 0) this.renderOutline(renderer, anchor, outline);
 

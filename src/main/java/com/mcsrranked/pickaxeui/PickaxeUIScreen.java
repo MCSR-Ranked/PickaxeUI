@@ -12,6 +12,9 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public abstract class PickaxeUIScreen extends Screen {
 
     private final Screen parent;
@@ -19,6 +22,7 @@ public abstract class PickaxeUIScreen extends Screen {
     private final Container popups = new Layer();
     private final Tooltip tooltip = new Tooltip();
     private Component pressed;
+    private Component focused;
     private boolean built;
     private int uiScale = 1;
 
@@ -50,6 +54,13 @@ public abstract class PickaxeUIScreen extends Screen {
 
     public void closePopups() {
         this.popups.clear();
+    }
+
+    public void focus(Component component) {
+        if (this.focused == component) return;
+        if (this.focused != null) this.focused.setFocused(false);
+        this.focused = component;
+        if (component != null) component.setFocused(true);
     }
 
     @Override
@@ -106,6 +117,7 @@ public abstract class PickaxeUIScreen extends Screen {
 
     @Override
     public void tick() {
+        if (this.focused != null && (!this.focused.isShowing() || !this.focused.isActive())) this.focus(null);
         this.root.tick();
         this.popups.tick();
     }
@@ -119,6 +131,7 @@ public abstract class PickaxeUIScreen extends Screen {
             this.closePopups();
             return true;
         }
+        this.focus(target != null && target.isActive() && target.isFocusable() ? target : null);
         if (target != null && target.isActive() && target.mouseClicked(target.toLocalX(mouseX), target.toLocalY(mouseY), button)) {
             this.pressed = target;
             return true;
@@ -162,7 +175,34 @@ public abstract class PickaxeUIScreen extends Screen {
             this.closePopups();
             return true;
         }
+        if (keyCode == GLFW.GLFW_KEY_TAB) {
+            this.cycleFocus(!Screen.hasShiftDown());
+            return true;
+        }
+        if (this.focused != null) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                this.focus(null);
+                return true;
+            }
+            if (this.focused.keyPressed(keyCode, scanCode, modifiers)) return true;
+        }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean charTyped(char chr, int modifiers) {
+        if (this.focused != null && this.focused.charTyped(chr, modifiers)) return true;
+        return super.charTyped(chr, modifiers);
+    }
+
+    private void cycleFocus(boolean forward) {
+        List<Component> focusable = new ArrayList<>();
+        this.root.collectFocusable(focusable);
+        if (focusable.isEmpty()) return;
+        int index = focusable.indexOf(this.focused);
+        int count = focusable.size();
+        int next = index == -1 ? (forward ? 0 : count - 1) : (index + (forward ? 1 : count - 1)) % count;
+        this.focus(focusable.get(next));
     }
 
     @Override

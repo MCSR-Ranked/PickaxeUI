@@ -12,7 +12,6 @@ import net.minecraft.text.Text;
 
 public class Tooltip extends Component {
 
-    private static final int MAX_WIDTH = 200;
     private static final int PADDING = 4;
     private static final int GAP = 3;
 
@@ -28,7 +27,7 @@ public class Tooltip extends Component {
         TextRenderer textRenderer = renderer.getTextRenderer();
         int textWidth = 0;
         int lineCount = 0;
-        for (StringRenderable line : textRenderer.wrapLines(text, MAX_WIDTH)) {
+        for (StringRenderable line : textRenderer.wrapLines(text, 200)) {
             textWidth = Math.max(textWidth, textRenderer.getWidth(line));
             lineCount++;
         }
