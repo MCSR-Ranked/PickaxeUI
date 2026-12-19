@@ -10,6 +10,10 @@ import java.util.List;
 
 public abstract class TestPage {
 
+    protected static final Button.Fill[] FILLS = {Button.Fill.DARK, Button.Fill.RAISED, Button.Fill.NONE};
+    protected static final String[] FILL_NAMES = {"Dark", "Raised", "No fill"};
+    protected static final boolean[] REST_OUTLINES = {true, false};
+
     private final String name;
     private final List<Component> components = new ArrayList<>();
 
@@ -35,27 +39,20 @@ public abstract class TestPage {
     }
 
     protected static Button[] createButtonGroup() {
-        boolean[] selected = {false, true, false, false};
         Button[] group = {
-                new Button(new LiteralText("Play"))
-                        .setAnchor(Edge.LEFT)
-                        .setSelected(() -> selected[0])
-                        .setOnPress(button -> selected[0] = !selected[0]),
-                new Button(new LiteralText("Settings"))
-                        .setAnchor(Edge.LEFT)
-                        .setSelected(() -> selected[1])
-                        .setOnPress(button -> selected[1] = !selected[1]),
-                new Button(new LiteralText("Stats"))
-                        .setAnchor(Edge.LEFT),
-                new Button(new LiteralText("Ready"))
-                        .setSelected(() -> selected[2])
-                        .setOnPress(button -> selected[2] = !selected[2]),
+                new Button(new LiteralText("Play")).setAnchor(Edge.LEFT),
+                new Button(new LiteralText("Settings")).setAnchor(Edge.LEFT),
+                new Button(new LiteralText("Stats")).setAnchor(Edge.LEFT),
+                new Button(new LiteralText("Ready")),
                 new Button(new LiteralText("Leave"))
-                        .setSelected(() -> selected[3])
-                        .setOnPress(button -> selected[3] = !selected[3])
         };
         group[2].setActive(false);
         return group;
+    }
+
+    protected static Button selectable(Button button, boolean selected) {
+        boolean[] state = {selected};
+        return button.setSelected(() -> state[0]).setOnPress(pressed -> state[0] = !state[0]);
     }
 
     protected static void layoutButtonGroup(Button[] group, int x, int y) {

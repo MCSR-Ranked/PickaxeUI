@@ -260,7 +260,10 @@ public class InputField extends Component {
         outline = Math.max(outline, flash);
         int outlineFrom = Colors.withAlpha(Colors.lerp(Palette.WHITE, Palette.DANGER, flash), outline);
         int outlineTo = Colors.withAlpha(Colors.lerp(Palette.SMOKE, Palette.DANGER, flash), outline);
-        renderer.diagonalOutline(this.x, this.y, right, bottom - BAR_SIZE, outlineFrom, outlineTo, Edge.BOTTOM);
+        int bar = !this.isValid() ? Palette.DANGER : focused ? Palette.SHINY_GREEN : Colors.withAlpha(Palette.SMOKE, 0.5F);
+        if (!active) bar = Colors.withAlpha(bar, 0.5F);
+        bar = Colors.lerp(bar, Palette.DANGER, flash);
+        renderer.gradientOutline(this.x, this.y, right, bottom - BAR_SIZE, outlineFrom, outlineTo, Edge.BOTTOM, bar, 4);
 
         float innerLeft = this.x + PADDING;
         float innerWidth = this.width - PADDING * 2;
@@ -291,8 +294,6 @@ public class InputField extends Component {
         }
         renderer.popClip();
 
-        int bar = !this.isValid() ? Palette.DANGER : focused ? Palette.SHINY_GREEN : Colors.withAlpha(Palette.SMOKE, 0.5F);
-        if (!active) bar = Colors.withAlpha(bar, 0.5F);
-        renderer.fill(this.x, bottom - BAR_SIZE, right, bottom, Colors.lerp(bar, Palette.DANGER, flash));
+        renderer.fill(this.x, bottom - BAR_SIZE, right, bottom, bar);
     }
 }

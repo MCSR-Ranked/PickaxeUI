@@ -148,9 +148,9 @@ public class Dropdown<T> extends Button {
             if (selected) renderer.fill(this.x, this.y, this.x + 2, bottom, Palette.SHINY_GREEN);
 
             float hover = this.getHoverProgress();
-            if (hover > 0) {
-                renderer.diagonalOutline(this.x + (selected ? 2 : 0), this.y, right, bottom,
-                        Colors.withAlpha(Palette.WHITE, hover), Colors.withAlpha(Palette.SMOKE, hover), selected ? Edge.LEFT : null);
+            if (hover > 0 || selected) {
+                renderer.gradientOutline(this.x + (selected ? 2 : 0), this.y, right, bottom,
+                        Colors.withAlpha(Palette.WHITE, hover), Colors.withAlpha(Palette.SMOKE, hover), selected ? Edge.LEFT : null, Palette.SHINY_GREEN, 4);
             }
 
             this.label.setBounds(this.x + 6, this.y, this.width - 10, this.height);

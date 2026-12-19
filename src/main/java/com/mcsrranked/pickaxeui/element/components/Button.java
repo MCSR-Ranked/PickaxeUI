@@ -22,7 +22,7 @@ public class Button extends Component {
     private Edge anchor = Edge.BOTTOM;
     private Fill fill = Fill.DARK;
     private boolean restOutline = true;
-    private BooleanSupplier selected = () -> false;
+    private BooleanSupplier selected;
     private Consumer<Button> onPress = button -> {};
 
     public Button(Text text) {
@@ -71,8 +71,12 @@ public class Button extends Component {
         return 0;
     }
 
+    protected int getOffBarColor() {
+        return Colors.withAlpha(Palette.SMOKE, 0.5F);
+    }
+
     public boolean isSelected() {
-        return this.selected.getAsBoolean();
+        return this.selected != null && this.selected.getAsBoolean();
     }
 
     @Override
@@ -94,12 +98,18 @@ public class Button extends Component {
             renderer.fill(this.x, this.y, right, bottom, Colors.withAlpha(this.fill.color, active ? alpha : alpha / 2));
         }
 
+        int bar;
+        if (this.selected == null && active) {
+            bar = Colors.lerp(Palette.SHINY_GREEN, Palette.WHITE, this.getHoverProgress());
+        } else {
+            bar = this.isSelected() ? Palette.SHINY_GREEN : this.getOffBarColor();
+            if (!active) bar = Colors.withAlpha(bar, 0.5F);
+        }
+
         float rest = this.restOutline ? 0.15F : 0;
         float outline = active ? rest + (1 - rest) * this.getHoverProgress() : rest / 2;
-        if (outline > 0) this.renderOutline(renderer, anchor, outline);
+        this.renderOutline(renderer, anchor, outline, bar);
 
-        int bar = this.isSelected() ? Palette.SHINY_GREEN : Colors.withAlpha(Palette.SMOKE, 0.5F);
-        if (!active) bar = Colors.withAlpha(bar, 0.5F);
         switch (anchor) {
             case TOP:
                 renderer.fill(this.x, this.y, right, this.y + BAR_SIZE, bar);
@@ -120,12 +130,12 @@ public class Button extends Component {
         this.label.render(renderer, mouseX, mouseY, delta);
     }
 
-    private void renderOutline(UIRenderer renderer, Edge anchor, float alpha) {
+    private void renderOutline(UIRenderer renderer, Edge anchor, float alpha, int bar) {
         float left = this.x + (anchor == Edge.LEFT ? BAR_SIZE : 0);
         float top = this.y + (anchor == Edge.TOP ? BAR_SIZE : 0);
         float right = this.x + this.width - (anchor == Edge.RIGHT ? BAR_SIZE : 0);
         float bottom = this.y + this.height - (anchor == Edge.BOTTOM ? BAR_SIZE : 0);
-        renderer.diagonalOutline(left, top, right, bottom, Colors.withAlpha(Palette.WHITE, alpha), Colors.withAlpha(Palette.SMOKE, alpha), anchor);
+        renderer.gradientOutline(left, top, right, bottom, Colors.withAlpha(Palette.WHITE, alpha), Colors.withAlpha(Palette.SMOKE, alpha), anchor, bar, 4);
     }
 
     public enum Fill {

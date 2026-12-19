@@ -6,10 +6,6 @@ import net.minecraft.text.LiteralText;
 
 public class ButtonPage extends TestPage {
 
-    private static final Button.Fill[] FILLS = {Button.Fill.DARK, Button.Fill.RAISED, Button.Fill.NONE};
-    private static final String[] FILL_NAMES = {"Dark", "Raised", "No fill"};
-    private static final boolean[] REST_OUTLINES = {true, false};
-
     private final Label[][] labels = new Label[REST_OUTLINES.length][FILLS.length];
     private final Button[][][] groups = new Button[REST_OUTLINES.length][FILLS.length][];
 

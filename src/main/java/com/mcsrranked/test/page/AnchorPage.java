@@ -7,7 +7,7 @@ import net.minecraft.text.LiteralText;
 
 public class AnchorPage extends TestPage {
 
-    private static final String[] STATES = {"Normal", "Selected", "Disabled"};
+    private static final String[] STATES = {"Normal", "Unselected", "Selected", "Disabled"};
     private static final String[] LABELS = {"Settings", "Ready", "Stats", "Leave"};
 
     private final Label[] stateLabels = new Label[STATES.length];
@@ -29,18 +29,11 @@ public class AnchorPage extends TestPage {
             String name = edge.name().charAt(0) + edge.name().substring(1).toLowerCase();
             this.edgeLabels[row] = this.add(new Label(new LiteralText(name + " bar")).setStyle(Label.Style.SECONDARY));
 
-            boolean[] selected = {false, true};
-            this.buttons[row][0] = this.add(new Button(new LiteralText(LABELS[row]))
-                    .setAnchor(edge)
-                    .setSelected(() -> selected[0])
-                    .setOnPress(button -> selected[0] = !selected[0]));
-            this.buttons[row][1] = this.add(new Button(new LiteralText(LABELS[row]))
-                    .setAnchor(edge)
-                    .setSelected(() -> selected[1])
-                    .setOnPress(button -> selected[1] = !selected[1]));
-            this.buttons[row][2] = this.add(new Button(new LiteralText(LABELS[row]))
-                    .setAnchor(edge));
-            this.buttons[row][2].setActive(false);
+            this.buttons[row][0] = this.add(new Button(new LiteralText(LABELS[row])).setAnchor(edge));
+            this.buttons[row][1] = this.add(selectable(new Button(new LiteralText(LABELS[row])).setAnchor(edge), false));
+            this.buttons[row][2] = this.add(selectable(new Button(new LiteralText(LABELS[row])).setAnchor(edge), true));
+            this.buttons[row][3] = this.add(new Button(new LiteralText(LABELS[row])).setAnchor(edge));
+            this.buttons[row][3].setActive(false);
         }
     }
 

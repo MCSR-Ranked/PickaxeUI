@@ -98,25 +98,56 @@ public class UIRenderer {
         this.fill(x2 - 1, y1 + 1, x2, y2 - 1, color);
     }
 
-    public void diagonalOutline(float x1, float y1, float x2, float y2, int from, int to, Edge open) {
+    public void gradientOutline(float x1, float y1, float x2, float y2, int from, int to, Edge open) {
+        this.gradientOutline(x1, y1, x2, y2, from, to, open, 0, 0);
+    }
+
+    public void gradientOutline(float x1, float y1, float x2, float y2, int from, int to, Edge open, int openColor, int fade) {
         float span = (x2 - x1) + (y2 - y1);
         int topRight = Colors.lerp(from, to, (x2 - x1) / span);
         int bottomLeft = Colors.lerp(from, to, (y2 - y1) / span);
-        float sideTop = y1;
-        float sideBottom = y2;
+        float left = x1 + (open == Edge.LEFT ? fade : 0);
+        float right = x2 - (open == Edge.RIGHT ? fade : 0);
+        float sideTop = y1 + (open == Edge.TOP ? fade : 1);
+        float sideBottom = y2 - (open == Edge.BOTTOM ? fade : 1);
         if (open != Edge.TOP) {
-            this.horizontalGradient(x1, y1, x2, y1 + 1, from, topRight);
-            sideTop++;
+            this.horizontalGradient(left, y1, right, y1 + 1, from, topRight);
         }
         if (open != Edge.BOTTOM) {
-            this.horizontalGradient(x1, y2 - 1, x2, y2, bottomLeft, to);
-            sideBottom--;
+            this.horizontalGradient(left, y2 - 1, right, y2, bottomLeft, to);
         }
         if (open != Edge.LEFT) {
             this.verticalGradient(x1, sideTop, x1 + 1, sideBottom, from, bottomLeft);
         }
         if (open != Edge.RIGHT) {
             this.verticalGradient(x2 - 1, sideTop, x2, sideBottom, topRight, to);
+        }
+        if (open == null || fade <= 0) return;
+        switch (open) {
+            case TOP:
+                this.fadeSteps(x1, sideTop - 1, 0, -1, fade, from, openColor);
+                this.fadeSteps(x2 - 1, sideTop - 1, 0, -1, fade, topRight, openColor);
+                break;
+            case BOTTOM:
+                this.fadeSteps(x1, sideBottom, 0, 1, fade, bottomLeft, openColor);
+                this.fadeSteps(x2 - 1, sideBottom, 0, 1, fade, to, openColor);
+                break;
+            case LEFT:
+                this.fadeSteps(left - 1, y1, -1, 0, fade, from, openColor);
+                this.fadeSteps(left - 1, y2 - 1, -1, 0, fade, bottomLeft, openColor);
+                break;
+            case RIGHT:
+                this.fadeSteps(right, y1, 1, 0, fade, topRight, openColor);
+                this.fadeSteps(right, y2 - 1, 1, 0, fade, to, openColor);
+                break;
+        }
+    }
+
+    private void fadeSteps(float x, float y, int dx, int dy, int steps, int from, int to) {
+        for (int i = 0; i < steps; i++) {
+            float stepX = x + dx * i;
+            float stepY = y + dy * i;
+            this.fill(stepX, stepY, stepX + 1, stepY + 1, Colors.lerp(from, to, (i + 1) / (steps + 1F)));
         }
     }
 

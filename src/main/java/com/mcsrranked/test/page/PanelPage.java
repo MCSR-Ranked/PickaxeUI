@@ -29,6 +29,8 @@ public class PanelPage extends TestPage {
                 if (column > 0) panel.setTitle(new LiteralText("Room settings"));
                 if (column == 2) panel.setHeaderOutline(true);
                 Button[] group = createButtonGroup();
+                selectable(group[1], true);
+                selectable(group[3], false);
                 for (Button button : group) {
                     panel.add(button);
                 }
