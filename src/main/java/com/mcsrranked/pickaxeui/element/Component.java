@@ -50,16 +50,18 @@ public abstract class Component {
         return this.visible;
     }
 
-    public void setVisible(boolean visible) {
+    public Component setVisible(boolean visible) {
         this.visible = visible;
+        return this;
     }
 
     public boolean isActive() {
         return this.active;
     }
 
-    public void setActive(boolean active) {
+    public Component setActive(boolean active) {
         this.active = active;
+        return this;
     }
 
     public boolean isShowing() {
@@ -97,16 +99,18 @@ public abstract class Component {
         return this.hover.get();
     }
 
-    public void setTooltip(Supplier<Text> tooltip) {
+    public Component setTooltip(Supplier<Text> tooltip) {
         this.tooltip = tooltip;
+        return this;
     }
 
     public Text getTooltip() {
         return this.tooltip == null ? null : this.tooltip.get();
     }
 
-    public void setTooltipEdge(Edge tooltipEdge) {
+    public Component setTooltipEdge(Edge tooltipEdge) {
         this.tooltipEdge = tooltipEdge;
+        return this;
     }
 
     public Edge getTooltipEdge() {

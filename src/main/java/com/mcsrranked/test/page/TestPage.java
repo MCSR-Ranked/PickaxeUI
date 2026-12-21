@@ -1,21 +1,18 @@
 package com.mcsrranked.test.page;
 
-import com.mcsrranked.pickaxeui.element.Component;
+import com.mcsrranked.pickaxeui.element.Container;
 import com.mcsrranked.pickaxeui.element.components.Button;
 import com.mcsrranked.pickaxeui.render.Edge;
+import com.mcsrranked.pickaxeui.render.UIRenderer;
 import net.minecraft.text.LiteralText;
 
-import java.util.ArrayList;
-import java.util.List;
-
-public abstract class TestPage {
+public abstract class TestPage extends Container {
 
     protected static final Button.Fill[] FILLS = {Button.Fill.DARK, Button.Fill.RAISED, Button.Fill.NONE};
     protected static final String[] FILL_NAMES = {"Dark", "Raised", "No fill"};
     protected static final boolean[] REST_OUTLINES = {true, false};
 
     private final String name;
-    private final List<Component> components = new ArrayList<>();
 
     protected TestPage(String name) {
         this.name = name;
@@ -25,17 +22,14 @@ public abstract class TestPage {
         return this.name;
     }
 
-    public List<Component> getComponents() {
-        return this.components;
+    @Override
+    public void setBounds(float x, float y, float width, float height) {
+        super.setBounds(x, y, width, height);
+        this.layout(0, 20, (int) width - 10, (int) height - 40);
     }
 
-    public void setVisible(boolean visible) {
-        this.components.forEach(component -> component.setVisible(visible));
-    }
-
-    protected <T extends Component> T add(T component) {
-        this.components.add(component);
-        return component;
+    @Override
+    protected void renderSelf(UIRenderer renderer, int mouseX, int mouseY, float delta) {
     }
 
     protected static Button[] createButtonGroup() {

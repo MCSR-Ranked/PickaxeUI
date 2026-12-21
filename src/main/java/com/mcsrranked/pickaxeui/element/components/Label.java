@@ -4,6 +4,7 @@ import com.mcsrranked.pickaxeui.element.Component;
 import com.mcsrranked.pickaxeui.render.Colors;
 import com.mcsrranked.pickaxeui.render.Palette;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.text.StringRenderable;
 import net.minecraft.text.Text;
@@ -43,6 +44,10 @@ public class Label extends Component {
     public Label setOverflow(Overflow overflow) {
         this.overflow = overflow;
         return this;
+    }
+
+    public int getTextWidth() {
+        return MinecraftClient.getInstance().textRenderer.getWidth(this.text.get());
     }
 
     @Override
@@ -113,7 +118,8 @@ public class Label extends Component {
 
     public enum Style {
         PRIMARY(Palette.WHITE),
-        SECONDARY(Palette.SMOKE);
+        SECONDARY(Palette.SMOKE),
+        HEADER(Palette.YELLOW);
 
         private final int color;
 

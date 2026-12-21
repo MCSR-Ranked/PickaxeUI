@@ -16,6 +16,7 @@ public class Panel extends Container {
     private Label title;
     private boolean border;
     private boolean headerOutline;
+    private int padding = PADDING;
 
     public Panel setTitle(Text title) {
         this.title = title == null ? null : new Label(title);
@@ -32,6 +33,11 @@ public class Panel extends Container {
         return this;
     }
 
+    public Panel setPadding(int padding) {
+        this.padding = padding;
+        return this;
+    }
+
     public Label getTitleLabel() {
         return this.title;
     }
@@ -42,12 +48,12 @@ public class Panel extends Container {
 
     @Override
     public float getContentX() {
-        return this.x + PADDING;
+        return this.x + this.padding;
     }
 
     @Override
     public float getContentY() {
-        return this.y + this.getHeaderHeight() + PADDING;
+        return this.y + this.getHeaderHeight() + this.padding;
     }
 
     @Override
