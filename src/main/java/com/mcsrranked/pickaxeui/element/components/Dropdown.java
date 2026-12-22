@@ -2,7 +2,7 @@ package com.mcsrranked.pickaxeui.element.components;
 
 import com.mcsrranked.pickaxeui.PickaxeUIScreen;
 import com.mcsrranked.pickaxeui.element.Component;
-import com.mcsrranked.pickaxeui.element.Container;
+import com.mcsrranked.pickaxeui.element.containers.ScrollPanel;
 import com.mcsrranked.pickaxeui.render.Colors;
 import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.pickaxeui.render.Palette;
@@ -22,6 +22,7 @@ import java.util.function.Supplier;
 public class Dropdown<T> extends Button {
 
     private static final int ROW_HEIGHT = 16;
+    private static final int MAX_ROWS = 8;
 
     private final List<T> options;
     private final Supplier<T> value;
@@ -67,12 +68,15 @@ public class Dropdown<T> extends Button {
         for (T option : this.options) {
             this.list.add(new OptionRow(option));
         }
-        float listHeight = this.options.size() * ROW_HEIGHT + 2;
+        this.list.setScroll((this.options.indexOf(this.value.get()) - 3) * ROW_HEIGHT);
+        float listHeight = Math.min(this.options.size(), MAX_ROWS) * ROW_HEIGHT + 2;
         float screenX = (float) this.toScreenX(this.x);
         float screenY = (float) this.toScreenY(this.y);
-        boolean roomBelow = screenY + this.height + listHeight <= screen.height;
-        boolean roomAbove = screenY - listHeight >= 0;
-        boolean up = this.getAnchor() == Edge.BOTTOM ? roomAbove || !roomBelow : !roomBelow && roomAbove;
+        float roomBelow = screen.height - screenY - this.height;
+        boolean up = this.getAnchor() == Edge.BOTTOM
+                ? screenY >= listHeight || screenY >= roomBelow
+                : roomBelow < listHeight && screenY > roomBelow;
+        listHeight = Math.min(listHeight, up ? screenY : roomBelow);
         this.list.setBounds(screenX, up ? screenY - listHeight : screenY + this.height, this.width, listHeight);
         this.list.layoutRows();
         screen.openPopup(this.list);
@@ -91,31 +95,32 @@ public class Dropdown<T> extends Button {
         }
     }
 
-    private class OptionList extends Container {
+    private class OptionList extends ScrollPanel {
+
+        private OptionList() {
+            this.setPadding(1);
+        }
 
         private void layoutRows() {
+            boolean fits = this.getChildren().size() * ROW_HEIGHT + 2 <= this.height;
             int index = 0;
             for (Component row : this.getChildren()) {
-                row.setBounds(0, index * ROW_HEIGHT, this.width - 2, ROW_HEIGHT);
+                row.setBounds(0, index * ROW_HEIGHT, fits ? this.width - 2 : this.getContentWidth(), ROW_HEIGHT);
                 index++;
             }
         }
 
         @Override
-        public float getContentX() {
-            return this.x + 1;
-        }
-
-        @Override
-        public float getContentY() {
-            return this.y + 1;
+        protected int getInset() {
+            return 1;
         }
 
         @Override
         protected void renderSelf(UIRenderer renderer, int mouseX, int mouseY, float delta) {
             float right = this.x + this.width;
             float bottom = this.y + this.height;
-            renderer.fill(this.x, this.y, right, bottom, Colors.withAlpha(Palette.REFRESH_BLACK, 0.85F));
+            boolean blurred = renderer.blur(this.x, this.y, right, bottom);
+            renderer.fill(this.x, this.y, right, bottom, Colors.withAlpha(Palette.REFRESH_BLACK, blurred ? 0.75F : 0.85F));
             renderer.outline(this.x, this.y, right, bottom).color(Colors.withAlpha(Palette.SMOKE, 0.15F)).draw();
         }
     }

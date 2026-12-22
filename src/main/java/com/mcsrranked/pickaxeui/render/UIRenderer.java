@@ -7,6 +7,7 @@ import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
+import net.minecraft.client.util.Window;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector4f;
 import net.minecraft.text.StringRenderable;
@@ -46,20 +47,9 @@ public class UIRenderer {
     }
 
     public void pushClip(float x, float y, float width, float height) {
-        int framebufferHeight = MinecraftClient.getInstance().getWindow().getFramebufferHeight();
-        Vector4f topLeft = new Vector4f(x, y, 0, 1);
-        Vector4f bottomRight = new Vector4f(x + width, y + height, 0, 1);
-        topLeft.transform(this.matrices.peek().getModel());
-        bottomRight.transform(this.matrices.peek().getModel());
-        int left = (int) Math.round(topLeft.getX() * this.pixelScale);
-        int right = (int) Math.round(bottomRight.getX() * this.pixelScale);
-        int top = framebufferHeight - (int) Math.round(topLeft.getY() * this.pixelScale);
-        int bottom = framebufferHeight - (int) Math.round(bottomRight.getY() * this.pixelScale);
-
+        int[] clip = this.toPixels(x, y, x + width, y + height);
         int[] outer = this.clips.peek();
-        int[] clip = outer == null
-                ? new int[]{left, bottom, right, top}
-                : new int[]{Math.max(left, outer[0]), Math.max(bottom, outer[1]), Math.min(right, outer[2]), Math.min(top, outer[3])};
+        if (outer != null) clip = intersect(clip, outer);
         this.clips.push(clip);
         applyClip(clip);
     }
@@ -74,9 +64,42 @@ public class UIRenderer {
         }
     }
 
+    private int[] toPixels(float x1, float y1, float x2, float y2) {
+        int framebufferHeight = MinecraftClient.getInstance().getWindow().getFramebufferHeight();
+        Vector4f topLeft = new Vector4f(x1, y1, 0, 1);
+        Vector4f bottomRight = new Vector4f(x2, y2, 0, 1);
+        topLeft.transform(this.matrices.peek().getModel());
+        bottomRight.transform(this.matrices.peek().getModel());
+        return new int[]{
+                (int) Math.round(topLeft.getX() * this.pixelScale),
+                framebufferHeight - (int) Math.round(bottomRight.getY() * this.pixelScale),
+                (int) Math.round(bottomRight.getX() * this.pixelScale),
+                framebufferHeight - (int) Math.round(topLeft.getY() * this.pixelScale)
+        };
+    }
+
+    private static int[] intersect(int[] a, int[] b) {
+        return new int[]{Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])};
+    }
+
     private static void applyClip(int[] clip) {
         GL11.glEnable(GL11.GL_SCISSOR_TEST);
         GL11.glScissor(clip[0], clip[1], Math.max(0, clip[2] - clip[0]), Math.max(0, clip[3] - clip[1]));
+    }
+
+    public boolean blur(float x1, float y1, float x2, float y2) {
+        Window window = MinecraftClient.getInstance().getWindow();
+        int[] area = this.toPixels(x1, y1, x2, y2);
+        int[] visible = intersect(area, new int[]{0, 0, window.getFramebufferWidth(), window.getFramebufferHeight()});
+        int[] clip = this.clips.peek();
+        if (clip != null) visible = intersect(visible, clip);
+        if (visible[0] >= visible[2] || visible[1] >= visible[3]) return true;
+
+        if (clip != null) GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        boolean captured = BackgroundBlur.capture(visible, this.pixelScale);
+        if (clip != null) applyClip(clip);
+        if (captured) BackgroundBlur.draw(this.matrices.peek().getModel(), x1, y1, x2, y2, area);
+        return captured;
     }
 
     public void fill(float x1, float y1, float x2, float y2, int color) {

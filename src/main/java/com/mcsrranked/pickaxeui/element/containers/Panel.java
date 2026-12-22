@@ -14,12 +14,24 @@ public class Panel extends Container {
     private static final float HEADER_OUTLINE_ALPHA = 0.15F;
 
     private Label title;
+    private boolean background = true;
+    private boolean blur;
     private boolean border;
     private boolean headerOutline;
     private int padding = PADDING;
 
     public Panel setTitle(Text title) {
         this.title = title == null ? null : new Label(title);
+        return this;
+    }
+
+    public Panel setBackground(boolean background) {
+        this.background = background;
+        return this;
+    }
+
+    public Panel setBlur(boolean blur) {
+        this.blur = blur;
         return this;
     }
 
@@ -36,6 +48,18 @@ public class Panel extends Container {
     public Panel setPadding(int padding) {
         this.padding = padding;
         return this;
+    }
+
+    protected int getPadding() {
+        return this.padding;
+    }
+
+    protected int getInset() {
+        return this.border ? 1 : 0;
+    }
+
+    public float getContentWidth() {
+        return this.width - this.padding * 2;
     }
 
     public Label getTitleLabel() {
@@ -60,7 +84,8 @@ public class Panel extends Container {
     protected void renderSelf(UIRenderer renderer, int mouseX, int mouseY, float delta) {
         float right = this.x + this.width;
         float bottom = this.y + this.height;
-        renderer.fill(this.x, this.y, right, bottom, Colors.withAlpha(Palette.REFRESH_BLACK, 0.5F));
+        if (this.blur) renderer.blur(this.x, this.y, right, bottom);
+        if (this.background) renderer.fill(this.x, this.y, right, bottom, Colors.withAlpha(Palette.REFRESH_BLACK, 0.5F));
 
         if (this.title != null) {
             float headerBottom = this.y + HEADER_HEIGHT;

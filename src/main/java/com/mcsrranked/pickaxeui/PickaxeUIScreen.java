@@ -3,6 +3,7 @@ package com.mcsrranked.pickaxeui;
 import com.mcsrranked.pickaxeui.element.Component;
 import com.mcsrranked.pickaxeui.element.Container;
 import com.mcsrranked.pickaxeui.element.components.Tooltip;
+import com.mcsrranked.pickaxeui.element.containers.ScrollPanel;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
@@ -177,8 +178,11 @@ public abstract class PickaxeUIScreen extends Screen {
     public boolean mouseScrolled(double vanillaX, double vanillaY, double amount) {
         double mouseX = this.toUiX(vanillaX);
         double mouseY = this.toUiY(vanillaY);
-        Component target = this.targetAt(mouseX, mouseY);
-        if (target != null && target.isActive() && target.mouseScrolled(target.toLocalX(mouseX), target.toLocalY(mouseY), amount)) return true;
+        double sensitivity = this.client.options.mouseWheelSensitivity;
+        if (sensitivity > 0) amount /= sensitivity;
+        for (Component target = this.targetAt(mouseX, mouseY); target != null; target = target.getParent()) {
+            if (target.isActive() && target.mouseScrolled(target.toLocalX(mouseX), target.toLocalY(mouseY), amount)) return true;
+        }
         return super.mouseScrolled(mouseX, mouseY, amount);
     }
 
@@ -220,8 +224,11 @@ public abstract class PickaxeUIScreen extends Screen {
         if (focusable.isEmpty()) return;
         int index = focusable.indexOf(this.focused);
         int count = focusable.size();
-        int next = index == -1 ? (forward ? 0 : count - 1) : (index + (forward ? 1 : count - 1)) % count;
-        this.focus(focusable.get(next));
+        Component next = focusable.get(index == -1 ? (forward ? 0 : count - 1) : (index + (forward ? 1 : count - 1)) % count);
+        this.focus(next);
+        for (Container parent = next.getParent(); parent != null; parent = parent.getParent()) {
+            if (parent instanceof ScrollPanel) ((ScrollPanel) parent).reveal(next);
+        }
     }
 
     @Override

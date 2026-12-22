@@ -47,6 +47,10 @@ public abstract class Container extends Component {
     @Override
     public void render(UIRenderer renderer, int mouseX, int mouseY, float delta) {
         this.renderSelf(renderer, mouseX, mouseY, delta);
+        this.renderChildren(renderer, mouseX, mouseY, delta);
+    }
+
+    protected void renderChildren(UIRenderer renderer, int mouseX, int mouseY, float delta) {
         float contentX = this.getContentX();
         float contentY = this.getContentY();
         int localMouseX = (int) Math.floor(mouseX - contentX);
@@ -55,9 +59,13 @@ public abstract class Container extends Component {
         matrices.push();
         matrices.translate(contentX, contentY, 0);
         for (Component child : this.children) {
-            if (child.isVisible()) child.render(renderer, localMouseX, localMouseY, delta);
+            if (child.isVisible() && this.isInView(child)) child.render(renderer, localMouseX, localMouseY, delta);
         }
         matrices.pop();
+    }
+
+    protected boolean isInView(Component child) {
+        return true;
     }
 
     @Override

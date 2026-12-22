@@ -110,7 +110,8 @@ public class InputField extends Component {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        this.scroll -= Math.signum(amount) * 20;
+        if (MinecraftClient.getInstance().textRenderer.getWidth(this.text) <= this.width - PADDING * 2) return false;
+        this.scroll -= amount * 20;
         this.followCaret = false;
         return true;
     }

@@ -79,7 +79,8 @@ public class Tooltip extends Component {
     public void render(UIRenderer renderer, int mouseX, int mouseY, float delta) {
         float right = this.x + this.width;
         float bottom = this.y + this.height;
-        renderer.fill(this.x, this.y, right, bottom, Colors.withAlpha(Palette.REFRESH_BLACK, 0.9F));
+        boolean blurred = renderer.blur(this.x, this.y, right, bottom);
+        renderer.fill(this.x, this.y, right, bottom, Colors.withAlpha(Palette.REFRESH_BLACK, blurred ? 0.75F : 0.9F));
         renderer.outline(this.x, this.y, right, bottom).color(Colors.withAlpha(Palette.SMOKE, 0.15F)).draw();
         this.label.setBounds(this.x + PADDING, this.y + PADDING, this.width - PADDING * 2, this.height - PADDING * 2);
         this.label.render(renderer, mouseX, mouseY, delta);

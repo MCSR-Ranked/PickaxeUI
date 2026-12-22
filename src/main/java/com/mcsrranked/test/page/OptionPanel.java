@@ -6,7 +6,7 @@ import com.mcsrranked.pickaxeui.element.components.Header;
 import com.mcsrranked.pickaxeui.element.components.Label;
 import com.mcsrranked.pickaxeui.element.components.Slider;
 import com.mcsrranked.pickaxeui.element.components.Toggle;
-import com.mcsrranked.pickaxeui.element.containers.Panel;
+import com.mcsrranked.pickaxeui.element.containers.ScrollPanel;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 
@@ -14,7 +14,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-public class OptionPanel extends Panel {
+public class OptionPanel extends ScrollPanel {
 
     private static final int OPTIONS = 4;
     private static final List<String> CHOICES = Arrays.asList("Choice 1", "Choice 2", "Choice 3");
@@ -76,6 +76,7 @@ public class OptionPanel extends Panel {
             this.headers[category].setVisible(any);
         }
         this.layoutRows();
+        this.setScroll(0);
     }
 
     @Override
@@ -85,17 +86,18 @@ public class OptionPanel extends Panel {
     }
 
     private void layoutRows() {
+        float rowWidth = this.getContentWidth();
         float rowY = 4;
         for (int category = 0; category < this.categories.length; category++) {
             if (!this.headers[category].isVisible()) continue;
-            this.headers[category].setBounds(0, rowY, this.width, 16);
+            this.headers[category].setBounds(0, rowY, rowWidth, 16);
             rowY += 16;
             for (int option = 0; option < OPTIONS; option++) {
                 Component element = this.elements[category][option];
                 if (!element.isVisible()) continue;
                 int elementWidth = element instanceof Toggle ? 40 : 80;
-                this.labels[category][option].setBounds(10, rowY, this.width - elementWidth - 26, 24);
-                element.setBounds(this.width - elementWidth - 8, rowY + 2, elementWidth, 20);
+                this.labels[category][option].setBounds(10, rowY, rowWidth - elementWidth - 20, 24);
+                element.setBounds(rowWidth - elementWidth - 2, rowY + 2, elementWidth, 20);
                 rowY += 24;
             }
         }
