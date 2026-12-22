@@ -4,6 +4,7 @@ import com.mcsrranked.pickaxeui.element.Component;
 import com.mcsrranked.pickaxeui.element.components.Dropdown;
 import com.mcsrranked.pickaxeui.element.components.Header;
 import com.mcsrranked.pickaxeui.element.components.Label;
+import com.mcsrranked.pickaxeui.element.components.Slider;
 import com.mcsrranked.pickaxeui.element.components.Toggle;
 import com.mcsrranked.pickaxeui.element.containers.Panel;
 import net.minecraft.text.LiteralText;
@@ -40,7 +41,7 @@ public class OptionPanel extends Panel {
                 this.names[category][option] = name;
                 this.labels[category][option] = this.add(new Label(new LiteralText(name)));
                 this.labels[category][option].setTooltip(() -> tooltip);
-                this.elements[category][option] = this.add(option == OPTIONS - 1 ? dropdown() : toggle());
+                this.elements[category][option] = this.add(option == OPTIONS - 1 ? dropdown() : option == OPTIONS - 2 ? slider() : toggle());
             }
         }
     }
@@ -48,6 +49,12 @@ public class OptionPanel extends Panel {
     private static Component toggle() {
         boolean[] value = {false};
         return new Toggle(() -> value[0], on -> value[0] = on);
+    }
+
+    private static Component slider() {
+        int[] value = {1};
+        return Slider.ofInt(() -> value[0], newValue -> value[0] = newValue).setRange(0, 3)
+                .setText(seconds -> new LiteralText(seconds == 0 ? "Off" : (int) seconds + " seconds"));
     }
 
     private static Component dropdown() {

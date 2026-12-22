@@ -466,8 +466,11 @@ public class TabPanel extends Container {
             float rest = TabPanel.this.restOutline ? 0.15F : 0;
             float outline = rest + (1 - rest) * this.getHoverProgress();
             if (outline > 0 || selected) {
-                renderer.gradientOutline(left, top, right, bottom,
-                        Colors.withAlpha(Palette.WHITE, outline), Colors.withAlpha(Palette.SMOKE, outline), selected ? edge : null, Palette.SHINY_GREEN, 4);
+                renderer.outline(left, top, right, bottom)
+                        .gradient(Colors.withAlpha(Palette.WHITE, outline), Colors.withAlpha(Palette.SMOKE, outline))
+                        .open(selected ? edge : null)
+                        .fadeInto(Palette.SHINY_GREEN, 4)
+                        .draw();
             }
 
             this.label.setActive(this.isActive());

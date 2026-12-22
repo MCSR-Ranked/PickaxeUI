@@ -174,6 +174,10 @@ public abstract class Component {
         return false;
     }
 
+    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+        return false;
+    }
+
     public boolean charTyped(char chr, int modifiers) {
         return false;
     }

@@ -66,15 +66,16 @@ public class Panel extends Container {
             float headerBottom = this.y + HEADER_HEIGHT;
             renderer.fill(this.x, this.y, right, headerBottom, Colors.withAlpha(Palette.REFRESH_BLACK, 0.95F));
             if (this.headerOutline) {
-                renderer.gradientOutline(this.x, this.y, right, headerBottom,
-                        Colors.withAlpha(Palette.WHITE, HEADER_OUTLINE_ALPHA), Colors.withAlpha(Palette.SMOKE, HEADER_OUTLINE_ALPHA), null);
+                renderer.outline(this.x, this.y, right, headerBottom)
+                        .gradient(Colors.withAlpha(Palette.WHITE, HEADER_OUTLINE_ALPHA), Colors.withAlpha(Palette.SMOKE, HEADER_OUTLINE_ALPHA))
+                        .draw();
             }
             this.title.setBounds(this.x + PADDING, this.y, this.width - PADDING * 2, HEADER_HEIGHT);
             this.title.render(renderer, mouseX, mouseY, delta);
         }
 
         if (this.border) {
-            renderer.outline(this.x, this.y, right, bottom, Colors.withAlpha(Palette.SMOKE, 0.15F));
+            renderer.outline(this.x, this.y, right, bottom).color(Colors.withAlpha(Palette.SMOKE, 0.15F)).draw();
         }
     }
 }

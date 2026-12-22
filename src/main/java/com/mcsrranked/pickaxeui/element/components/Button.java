@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 
 public class Button extends Component {
 
-    private static final int BAR_SIZE = 2;
+    protected static final int BAR_SIZE = 2;
 
     private final Label label;
     private Edge anchor = Edge.BOTTOM;
@@ -89,28 +89,19 @@ public class Button extends Component {
 
     @Override
     public void render(UIRenderer renderer, int mouseX, int mouseY, float delta) {
-        boolean active = this.isActive();
-        Edge anchor = this.anchor;
-        float right = this.x + this.width;
-        float bottom = this.y + this.height;
-        if (this.fill != Fill.NONE) {
-            float alpha = this.fill.alpha;
-            renderer.fill(this.x, this.y, right, bottom, Colors.withAlpha(this.fill.color, active ? alpha : alpha / 2));
-        }
-
         int bar;
-        if (this.selected == null && active) {
+        if (this.selected == null && this.isActive()) {
             bar = Colors.lerp(Palette.SHINY_GREEN, Palette.WHITE, this.getHoverProgress());
         } else {
             bar = this.isSelected() ? Palette.SHINY_GREEN : this.getOffBarColor();
-            if (!active) bar = Colors.withAlpha(bar, 0.5F);
+            if (!this.isActive()) bar = Colors.withAlpha(bar, 0.5F);
         }
 
-        float rest = this.restOutline ? 0.15F : 0;
-        float outline = active ? rest + (1 - rest) * this.getHoverProgress() : rest / 2;
-        this.renderOutline(renderer, anchor, outline, bar);
-
-        switch (anchor) {
+        this.renderFill(renderer);
+        this.renderOutline(renderer, this.getOutlineAlpha(), bar, bar);
+        float right = this.x + this.width;
+        float bottom = this.y + this.height;
+        switch (this.anchor) {
             case TOP:
                 renderer.fill(this.x, this.y, right, this.y + BAR_SIZE, bar);
                 break;
@@ -124,18 +115,38 @@ public class Button extends Component {
                 renderer.fill(right - BAR_SIZE, this.y, right, bottom, bar);
                 break;
         }
-
-        this.label.setActive(active);
-        this.label.setBounds(this.x + 4 - anchor.getDx(), this.y - anchor.getDy(), this.width - 8 - this.getTextInsetRight(), this.height);
-        this.label.render(renderer, mouseX, mouseY, delta);
+        this.renderLabel(renderer, mouseX, mouseY, delta);
     }
 
-    private void renderOutline(UIRenderer renderer, Edge anchor, float alpha, int bar) {
+    protected void renderFill(UIRenderer renderer) {
+        if (this.fill == Fill.NONE) return;
+        float alpha = this.isActive() ? this.fill.alpha : this.fill.alpha / 2;
+        renderer.fill(this.x, this.y, this.x + this.width, this.y + this.height, Colors.withAlpha(this.fill.color, alpha));
+    }
+
+    protected float getOutlineAlpha() {
+        float rest = this.restOutline ? 0.15F : 0;
+        return this.isActive() ? rest + (1 - rest) * this.getHoverProgress() : rest / 2;
+    }
+
+    protected void renderOutline(UIRenderer renderer, float alpha, int barStart, int barEnd) {
+        Edge anchor = this.anchor;
         float left = this.x + (anchor == Edge.LEFT ? BAR_SIZE : 0);
         float top = this.y + (anchor == Edge.TOP ? BAR_SIZE : 0);
         float right = this.x + this.width - (anchor == Edge.RIGHT ? BAR_SIZE : 0);
         float bottom = this.y + this.height - (anchor == Edge.BOTTOM ? BAR_SIZE : 0);
-        renderer.gradientOutline(left, top, right, bottom, Colors.withAlpha(Palette.WHITE, alpha), Colors.withAlpha(Palette.SMOKE, alpha), anchor, bar, 4);
+        renderer.outline(left, top, right, bottom)
+                .gradient(Colors.withAlpha(Palette.WHITE, alpha), Colors.withAlpha(Palette.SMOKE, alpha))
+                .open(anchor)
+                .fadeInto(barStart, barEnd, 4)
+                .draw();
+    }
+
+    protected void renderLabel(UIRenderer renderer, int mouseX, int mouseY, float delta) {
+        Edge anchor = this.anchor;
+        this.label.setActive(this.isActive());
+        this.label.setBounds(this.x + 4 - anchor.getDx(), this.y - anchor.getDy(), this.width - 8 - this.getTextInsetRight(), this.height);
+        this.label.render(renderer, mouseX, mouseY, delta);
     }
 
     public enum Fill {

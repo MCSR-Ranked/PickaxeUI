@@ -91,56 +91,8 @@ public class UIRenderer {
         this.quad(x1, y1, x2, y2, top, top, bottom, bottom);
     }
 
-    public void outline(float x1, float y1, float x2, float y2, int color) {
-        this.fill(x1, y1, x2, y1 + 1, color);
-        this.fill(x1, y2 - 1, x2, y2, color);
-        this.fill(x1, y1 + 1, x1 + 1, y2 - 1, color);
-        this.fill(x2 - 1, y1 + 1, x2, y2 - 1, color);
-    }
-
-    public void gradientOutline(float x1, float y1, float x2, float y2, int from, int to, Edge open) {
-        this.gradientOutline(x1, y1, x2, y2, from, to, open, 0, 0);
-    }
-
-    public void gradientOutline(float x1, float y1, float x2, float y2, int from, int to, Edge open, int openColor, int fade) {
-        float span = (x2 - x1) + (y2 - y1);
-        int topRight = Colors.lerp(from, to, (x2 - x1) / span);
-        int bottomLeft = Colors.lerp(from, to, (y2 - y1) / span);
-        float left = x1 + (open == Edge.LEFT ? fade : 0);
-        float right = x2 - (open == Edge.RIGHT ? fade : 0);
-        float sideTop = y1 + (open == Edge.TOP ? fade : 1);
-        float sideBottom = y2 - (open == Edge.BOTTOM ? fade : 1);
-        if (open != Edge.TOP) {
-            this.horizontalGradient(left, y1, right, y1 + 1, from, topRight);
-        }
-        if (open != Edge.BOTTOM) {
-            this.horizontalGradient(left, y2 - 1, right, y2, bottomLeft, to);
-        }
-        if (open != Edge.LEFT) {
-            this.verticalGradient(x1, sideTop, x1 + 1, sideBottom, from, bottomLeft);
-        }
-        if (open != Edge.RIGHT) {
-            this.verticalGradient(x2 - 1, sideTop, x2, sideBottom, topRight, to);
-        }
-        if (open == null || fade <= 0) return;
-        switch (open) {
-            case TOP:
-                this.fadeSteps(x1, sideTop - 1, 0, -1, fade, from, openColor);
-                this.fadeSteps(x2 - 1, sideTop - 1, 0, -1, fade, topRight, openColor);
-                break;
-            case BOTTOM:
-                this.fadeSteps(x1, sideBottom, 0, 1, fade, bottomLeft, openColor);
-                this.fadeSteps(x2 - 1, sideBottom, 0, 1, fade, to, openColor);
-                break;
-            case LEFT:
-                this.fadeSteps(left - 1, y1, -1, 0, fade, from, openColor);
-                this.fadeSteps(left - 1, y2 - 1, -1, 0, fade, bottomLeft, openColor);
-                break;
-            case RIGHT:
-                this.fadeSteps(right, y1, 1, 0, fade, topRight, openColor);
-                this.fadeSteps(right, y2 - 1, 1, 0, fade, to, openColor);
-                break;
-        }
+    public Outline outline(float x1, float y1, float x2, float y2) {
+        return new Outline(x1, y1, x2, y2);
     }
 
     private void fadeSteps(float x, float y, int dx, int dy, int steps, int from, int to) {
@@ -184,5 +136,101 @@ public class UIRenderer {
 
     private static void vertex(BufferBuilder buffer, Matrix4f model, float x, float y, int argb) {
         buffer.vertex(model, x, y, 0).color(argb >> 16 & 0xFF, argb >> 8 & 0xFF, argb & 0xFF, argb >>> 24).next();
+    }
+
+    public class Outline {
+
+        private final float x1;
+        private final float y1;
+        private final float x2;
+        private final float y2;
+        private int from;
+        private int to;
+        private Edge open;
+        private int fadeStart;
+        private int fadeEnd;
+        private int fade;
+
+        private Outline(float x1, float y1, float x2, float y2) {
+            this.x1 = x1;
+            this.y1 = y1;
+            this.x2 = x2;
+            this.y2 = y2;
+        }
+
+        public Outline color(int color) {
+            return this.gradient(color, color);
+        }
+
+        public Outline gradient(int from, int to) {
+            this.from = from;
+            this.to = to;
+            return this;
+        }
+
+        public Outline open(Edge open) {
+            this.open = open;
+            return this;
+        }
+
+        public Outline fadeInto(int color, int length) {
+            return this.fadeInto(color, color, length);
+        }
+
+        public Outline fadeInto(int start, int end, int length) {
+            this.fadeStart = start;
+            this.fadeEnd = end;
+            this.fade = length;
+            return this;
+        }
+
+        public void draw() {
+            float x1 = this.x1;
+            float y1 = this.y1;
+            float x2 = this.x2;
+            float y2 = this.y2;
+            int from = this.from;
+            int to = this.to;
+            Edge open = this.open;
+            int fade = open == null ? 0 : this.fade;
+            float span = (x2 - x1) + (y2 - y1);
+            int topRight = Colors.lerp(from, to, (x2 - x1) / span);
+            int bottomLeft = Colors.lerp(from, to, (y2 - y1) / span);
+            float left = x1 + (open == Edge.LEFT ? fade : 0);
+            float right = x2 - (open == Edge.RIGHT ? fade : 0);
+            float sideTop = y1 + (open == Edge.TOP ? fade : 1);
+            float sideBottom = y2 - (open == Edge.BOTTOM ? fade : 1);
+            if (open != Edge.TOP) {
+                UIRenderer.this.horizontalGradient(left, y1, right, y1 + 1, from, topRight);
+            }
+            if (open != Edge.BOTTOM) {
+                UIRenderer.this.horizontalGradient(left, y2 - 1, right, y2, bottomLeft, to);
+            }
+            if (open != Edge.LEFT) {
+                UIRenderer.this.verticalGradient(x1, sideTop, x1 + 1, sideBottom, from, bottomLeft);
+            }
+            if (open != Edge.RIGHT) {
+                UIRenderer.this.verticalGradient(x2 - 1, sideTop, x2, sideBottom, topRight, to);
+            }
+            if (fade <= 0) return;
+            switch (open) {
+                case TOP:
+                    UIRenderer.this.fadeSteps(x1, sideTop - 1, 0, -1, fade, from, this.fadeStart);
+                    UIRenderer.this.fadeSteps(x2 - 1, sideTop - 1, 0, -1, fade, topRight, this.fadeEnd);
+                    break;
+                case BOTTOM:
+                    UIRenderer.this.fadeSteps(x1, sideBottom, 0, 1, fade, bottomLeft, this.fadeStart);
+                    UIRenderer.this.fadeSteps(x2 - 1, sideBottom, 0, 1, fade, to, this.fadeEnd);
+                    break;
+                case LEFT:
+                    UIRenderer.this.fadeSteps(left - 1, y1, -1, 0, fade, from, this.fadeStart);
+                    UIRenderer.this.fadeSteps(left - 1, y2 - 1, -1, 0, fade, bottomLeft, this.fadeEnd);
+                    break;
+                case RIGHT:
+                    UIRenderer.this.fadeSteps(right, y1, 1, 0, fade, topRight, this.fadeStart);
+                    UIRenderer.this.fadeSteps(right, y2 - 1, 1, 0, fade, to, this.fadeEnd);
+                    break;
+            }
+        }
     }
 }

@@ -22,6 +22,9 @@ public abstract class PickaxeUIScreen extends Screen {
     private final Container popups = new Layer();
     private final Tooltip tooltip = new Tooltip();
     private Component pressed;
+    private int pressedButton;
+    private double lastMouseX;
+    private double lastMouseY;
     private Component focused;
     private boolean built;
     private int uiScale = 1;
@@ -126,6 +129,7 @@ public abstract class PickaxeUIScreen extends Screen {
     public boolean mouseClicked(double vanillaX, double vanillaY, int button) {
         double mouseX = this.toUiX(vanillaX);
         double mouseY = this.toUiY(vanillaY);
+        if (this.pressed != null && button != this.pressedButton) return true;
         Component target = this.targetAt(mouseX, mouseY);
         if (target == null && this.popups.hasChildren()) {
             this.closePopups();
@@ -134,6 +138,9 @@ public abstract class PickaxeUIScreen extends Screen {
         this.focus(target != null && target.isActive() && target.isFocusable() ? target : null);
         if (target != null && target.isActive() && target.mouseClicked(target.toLocalX(mouseX), target.toLocalY(mouseY), button)) {
             this.pressed = target;
+            this.pressedButton = button;
+            this.lastMouseX = mouseX;
+            this.lastMouseY = mouseY;
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -143,6 +150,7 @@ public abstract class PickaxeUIScreen extends Screen {
     public boolean mouseReleased(double vanillaX, double vanillaY, int button) {
         double mouseX = this.toUiX(vanillaX);
         double mouseY = this.toUiY(vanillaY);
+        if (this.pressed != null && button != this.pressedButton) return true;
         Component released = this.pressed;
         this.pressed = null;
         if (released != null && released.mouseReleased(released.toLocalX(mouseX), released.toLocalY(mouseY), button)) return true;
@@ -150,14 +158,19 @@ public abstract class PickaxeUIScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(double vanillaX, double vanillaY, int button, double vanillaDeltaX, double vanillaDeltaY) {
+    public void mouseMoved(double vanillaX, double vanillaY) {
+        if (this.pressed == null) return;
         double mouseX = this.toUiX(vanillaX);
         double mouseY = this.toUiY(vanillaY);
-        double deltaX = this.toUiX(vanillaDeltaX);
-        double deltaY = this.toUiY(vanillaDeltaY);
-        Component target = this.pressed;
-        if (target != null && target.mouseDragged(target.toLocalX(mouseX), target.toLocalY(mouseY), button, deltaX, deltaY)) return true;
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+        this.pressed.mouseDragged(this.pressed.toLocalX(mouseX), this.pressed.toLocalY(mouseY), this.pressedButton, mouseX - this.lastMouseX, mouseY - this.lastMouseY);
+        this.lastMouseX = mouseX;
+        this.lastMouseY = mouseY;
+    }
+
+    @Override
+    public boolean mouseDragged(double vanillaX, double vanillaY, int button, double vanillaDeltaX, double vanillaDeltaY) {
+        if (this.pressed != null) return true;
+        return super.mouseDragged(this.toUiX(vanillaX), this.toUiY(vanillaY), button, this.toUiX(vanillaDeltaX), this.toUiY(vanillaDeltaY));
     }
 
     @Override
@@ -190,6 +203,12 @@ public abstract class PickaxeUIScreen extends Screen {
     }
 
     @Override
+    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+        if (this.focused != null && this.focused.keyReleased(keyCode, scanCode, modifiers)) return true;
+        return super.keyReleased(keyCode, scanCode, modifiers);
+    }
+
+    @Override
     public boolean charTyped(char chr, int modifiers) {
         if (this.focused != null && this.focused.charTyped(chr, modifiers)) return true;
         return super.charTyped(chr, modifiers);
@@ -203,6 +222,11 @@ public abstract class PickaxeUIScreen extends Screen {
         int count = focusable.size();
         int next = index == -1 ? (forward ? 0 : count - 1) : (index + (forward ? 1 : count - 1)) % count;
         this.focus(focusable.get(next));
+    }
+
+    @Override
+    public void removed() {
+        this.pressed = null;
     }
 
     @Override

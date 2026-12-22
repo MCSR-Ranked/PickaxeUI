@@ -263,7 +263,7 @@ public class InputField extends Component {
         int bar = !this.isValid() ? Palette.DANGER : focused ? Palette.SHINY_GREEN : Colors.withAlpha(Palette.SMOKE, 0.5F);
         if (!active) bar = Colors.withAlpha(bar, 0.5F);
         bar = Colors.lerp(bar, Palette.DANGER, flash);
-        renderer.gradientOutline(this.x, this.y, right, bottom - BAR_SIZE, outlineFrom, outlineTo, Edge.BOTTOM, bar, 4);
+        renderer.outline(this.x, this.y, right, bottom - BAR_SIZE).gradient(outlineFrom, outlineTo).open(Edge.BOTTOM).fadeInto(bar, 4).draw();
 
         float innerLeft = this.x + PADDING;
         float innerWidth = this.width - PADDING * 2;

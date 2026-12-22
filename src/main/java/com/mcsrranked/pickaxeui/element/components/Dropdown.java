@@ -116,7 +116,7 @@ public class Dropdown<T> extends Button {
             float right = this.x + this.width;
             float bottom = this.y + this.height;
             renderer.fill(this.x, this.y, right, bottom, Colors.withAlpha(Palette.REFRESH_BLACK, 0.85F));
-            renderer.outline(this.x, this.y, right, bottom, Colors.withAlpha(Palette.SMOKE, 0.15F));
+            renderer.outline(this.x, this.y, right, bottom).color(Colors.withAlpha(Palette.SMOKE, 0.15F)).draw();
         }
     }
 
@@ -149,8 +149,11 @@ public class Dropdown<T> extends Button {
 
             float hover = this.getHoverProgress();
             if (hover > 0 || selected) {
-                renderer.gradientOutline(this.x + (selected ? 2 : 0), this.y, right, bottom,
-                        Colors.withAlpha(Palette.WHITE, hover), Colors.withAlpha(Palette.SMOKE, hover), selected ? Edge.LEFT : null, Palette.SHINY_GREEN, 4);
+                renderer.outline(this.x + (selected ? 2 : 0), this.y, right, bottom)
+                        .gradient(Colors.withAlpha(Palette.WHITE, hover), Colors.withAlpha(Palette.SMOKE, hover))
+                        .open(selected ? Edge.LEFT : null)
+                        .fadeInto(Palette.SHINY_GREEN, 4)
+                        .draw();
             }
 
             this.label.setBounds(this.x + 6, this.y, this.width - 10, this.height);
