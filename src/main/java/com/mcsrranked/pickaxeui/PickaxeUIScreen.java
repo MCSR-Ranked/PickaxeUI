@@ -109,9 +109,10 @@ public abstract class PickaxeUIScreen extends Screen {
         matrices.push();
         matrices.translate(0, 0, 300);
         this.popups.render(renderer, uiMouseX, uiMouseY, delta);
-        Text tooltipText = hovered == null ? null : hovered.getTooltip();
-        if (tooltipText != null) {
-            this.tooltip.place(renderer, tooltipText, hovered, preciseMouseX, preciseMouseY, this.width, this.height);
+        Component tooltipOwner = hovered;
+        while (tooltipOwner != null && tooltipOwner.getTooltip() == null) tooltipOwner = tooltipOwner.getParent();
+        if (tooltipOwner != null) {
+            this.tooltip.place(renderer, tooltipOwner.getTooltip(), tooltipOwner, preciseMouseX, preciseMouseY, this.width, this.height);
             matrices.translate(0, 0, 100);
             this.tooltip.render(renderer, uiMouseX, uiMouseY, delta);
         }

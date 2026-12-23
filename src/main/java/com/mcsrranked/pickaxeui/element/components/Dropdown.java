@@ -162,6 +162,7 @@ public class Dropdown<T> extends Button {
             }
 
             this.label.setBounds(this.x + 6, this.y, this.width - 10, this.height);
+            this.label.setFade(selected ? 4 : 5, 3);
             this.label.render(renderer, mouseX, mouseY, delta);
         }
     }

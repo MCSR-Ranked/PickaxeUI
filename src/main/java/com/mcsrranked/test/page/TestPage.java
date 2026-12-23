@@ -1,10 +1,18 @@
 package com.mcsrranked.test.page;
 
+import com.mcsrranked.pickaxeui.element.Component;
 import com.mcsrranked.pickaxeui.element.Container;
 import com.mcsrranked.pickaxeui.element.components.Button;
+import com.mcsrranked.pickaxeui.element.components.Dropdown;
+import com.mcsrranked.pickaxeui.element.components.Slider;
+import com.mcsrranked.pickaxeui.element.components.Toggle;
+import com.mcsrranked.pickaxeui.element.containers.OptionList;
 import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
 import net.minecraft.text.LiteralText;
+
+import java.util.Arrays;
+import java.util.List;
 
 public abstract class TestPage extends Container {
 
@@ -42,6 +50,23 @@ public abstract class TestPage extends Container {
         };
         group[2].setActive(false);
         return group;
+    }
+
+    protected static void fillCategory(OptionList.Category category, int number) {
+        boolean[] toggled = {false};
+        int[] seconds = {1};
+        List<String> choices = Arrays.asList("Choice 1", "Choice 2", "Choice 3");
+        String[] choice = {choices.get(0)};
+        addTestOption(category, number, 1, new Toggle(() -> toggled[0], on -> toggled[0] = on));
+        addTestOption(category, number, 2, Slider.ofInt(() -> seconds[0], value -> seconds[0] = value).setRange(0, 3)
+                .setText(value -> new LiteralText(value == 0 ? "Off" : (int) value + " seconds")));
+        addTestOption(category, number, 3, new Dropdown<>(choices, () -> choice[0], value -> choice[0] = value));
+        category.addOption(new LiteralText("Option " + number + "-4..."), () -> {}).setTooltip(() -> new LiteralText("Opens something"));
+    }
+
+    private static void addTestOption(OptionList.Category category, int number, int option, Component control) {
+        String name = "Option " + number + "-" + option;
+        category.addOption(new LiteralText(name), control).setTooltip(() -> new LiteralText("Tooltip for " + name));
     }
 
     protected static Button selectable(Button button, boolean selected) {

@@ -65,7 +65,7 @@ public class TabPanel extends Container {
 
     public TabPanel setSearch(Consumer<String> onSearch) {
         this.remove(this.search);
-        this.search = this.add(new SearchField(onSearch));
+        this.search = onSearch == null ? null : this.add(new SearchField(onSearch));
         return this;
     }
 
@@ -140,9 +140,10 @@ public class TabPanel extends Container {
         this.page = page;
         if (page == null) return;
         page.setVisible(true);
-        if (this.search != null) this.search.setText("");
         Tab tab = this.getSelectedTab();
-        if (tab != null) tab.onOpen.run();
+        if (tab == null) return;
+        if (this.search != null) this.search.setText("");
+        tab.onOpen.run();
     }
 
     private void selectFirst() {
@@ -390,7 +391,7 @@ public class TabPanel extends Container {
             return this.page != null && this.isVisible() && this.isActive();
         }
 
-        private void refreshSelection() {
+        void refreshSelection() {
             if (TabPanel.this.page == null || this.isSelected() && !this.canOpen()) TabPanel.this.selectFirst();
         }
 

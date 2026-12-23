@@ -10,12 +10,18 @@ import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.Window;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.util.math.Vector4f;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.StringRenderable;
+import net.minecraft.text.Style;
+import net.minecraft.text.TextColor;
 import net.minecraft.util.math.Matrix4f;
 import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Optional;
+import java.util.function.DoubleConsumer;
 
 public class UIRenderer {
 
@@ -61,6 +67,22 @@ public class UIRenderer {
             GL11.glDisable(GL11.GL_SCISSOR_TEST);
         } else {
             applyClip(outer);
+        }
+    }
+
+    public void fadeSides(float x, float y, float width, float height, int left, int right, DoubleConsumer drawWithAlpha) {
+        this.pushClip(x, y, width, height);
+        drawWithAlpha.accept(1);
+        this.popClip();
+        for (int i = 1; i <= left; i++) {
+            this.pushClip(x - i, y, 1, height);
+            drawWithAlpha.accept(1 - i / (left + 1.0));
+            this.popClip();
+        }
+        for (int i = 1; i <= right; i++) {
+            this.pushClip(x + width + i - 1, y, 1, height);
+            drawWithAlpha.accept(1 - i / (right + 1.0));
+            this.popClip();
         }
     }
 
@@ -132,8 +154,17 @@ public class UIRenderer {
     }
 
     public void text(StringRenderable text, float x, float y, int color, int shadowColor) {
-        this.text(text, x + 1, y + 1, shadowColor);
+        this.text(withoutColor(text), x + 1, y + 1, shadowColor);
         this.text(text, x, y, color);
+    }
+
+    private static StringRenderable withoutColor(StringRenderable text) {
+        MutableText plain = new LiteralText("");
+        text.visit((style, part) -> {
+            plain.append(new LiteralText(part).setStyle(style.withColor((TextColor) null)));
+            return Optional.empty();
+        }, Style.EMPTY);
+        return plain;
     }
 
     private void quad(float x1, float y1, float x2, float y2, int topLeft, int topRight, int bottomRight, int bottomLeft) {

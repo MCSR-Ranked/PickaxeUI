@@ -65,7 +65,7 @@ public abstract class Component {
     }
 
     public boolean isShowing() {
-        return this.visible && (this.parent == null || this.parent.isShowing());
+        return this.isVisible() && (this.parent == null || this.parent.isShowing());
     }
 
     public boolean isFocusable() {

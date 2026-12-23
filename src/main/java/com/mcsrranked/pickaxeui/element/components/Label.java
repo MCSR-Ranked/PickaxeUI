@@ -21,6 +21,8 @@ public class Label extends Component {
     private Style style = Style.PRIMARY;
     private Align align = Align.LEFT;
     private Overflow overflow = Overflow.SCROLL;
+    private int fadeLeft = 3;
+    private int fadeRight = 3;
 
     public Label(Text text) {
         this.text = () -> text;
@@ -44,6 +46,20 @@ public class Label extends Component {
     public Label setOverflow(Overflow overflow) {
         this.overflow = overflow;
         return this;
+    }
+
+    public Label setFade(int left, int right) {
+        this.fadeLeft = left;
+        this.fadeRight = right;
+        return this;
+    }
+
+    public Text getText() {
+        return this.text.get();
+    }
+
+    public int getLineCount(float width) {
+        return MinecraftClient.getInstance().textRenderer.wrapLines(this.text.get(), (int) width).size();
     }
 
     public int getTextWidth() {
@@ -87,9 +103,9 @@ public class Label extends Component {
             case SCROLL:
                 double scale = renderer.getPixelScale();
                 double offset = Math.round((textWidth - this.width) * scrollProgress() * scale) / scale;
-                renderer.pushClip(this.x, this.y, this.width, this.height);
-                this.draw(renderer, value, (float) (this.x - offset), textY);
-                renderer.popClip();
+                float slidX = (float) (this.x - offset);
+                renderer.fadeSides(this.x, this.y, this.width, this.height, this.fadeLeft, this.fadeRight,
+                        alpha -> this.draw(renderer, value, slidX, textY, (float) alpha));
                 break;
         }
     }
@@ -101,10 +117,14 @@ public class Label extends Component {
     }
 
     private void draw(UIRenderer renderer, StringRenderable value, float x, float y) {
+        this.draw(renderer, value, x, y, 1);
+    }
+
+    private void draw(UIRenderer renderer, StringRenderable value, float x, float y, float alpha) {
         if (this.isActive()) {
-            renderer.text(value, x, y, this.style.color, Palette.DARK);
+            renderer.text(value, x, y, Colors.withAlpha(this.style.color, alpha), Colors.withAlpha(Palette.DARK, alpha));
         } else {
-            renderer.text(value, x, y, Colors.withAlpha(Palette.SMOKE, 0.45F));
+            renderer.text(value, x, y, Colors.withAlpha(Palette.SMOKE, 0.45F * alpha));
         }
     }
 

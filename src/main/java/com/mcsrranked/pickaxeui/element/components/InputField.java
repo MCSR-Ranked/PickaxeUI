@@ -277,24 +277,29 @@ public class InputField extends Component {
         float textX = innerLeft - this.scroll;
         float textY = renderer.snap(this.y + (this.height - 8) / 2) - 1;
 
-        renderer.pushClip(innerLeft, this.y, innerWidth, this.height);
-        if (focused && this.caret != this.anchor) {
-            float selectionStart = textX + textRenderer.getWidth(this.text.substring(0, Math.min(this.caret, this.anchor)));
-            float selectionEnd = textX + textRenderer.getWidth(this.text.substring(0, Math.max(this.caret, this.anchor)));
-            renderer.fill(selectionStart, textY - 1, selectionEnd, textY + 9, Colors.withAlpha(Palette.SHINY_GREEN, 0.35F));
-        }
-        if (this.text.isEmpty() && this.placeholder != null) {
-            renderer.text(this.placeholder, innerLeft, textY, Colors.withAlpha(Palette.SMOKE, 0.6F));
-        } else if (active) {
-            renderer.text(StringRenderable.plain(this.text), textX, textY, Palette.WHITE, Palette.DARK);
-        } else {
-            renderer.text(StringRenderable.plain(this.text), textX, textY, Colors.withAlpha(Palette.SMOKE, 0.45F));
-        }
+        renderer.fadeSides(innerLeft, this.y, innerWidth, this.height, 3, 3, alpha -> this.renderText(renderer, textX, textY, (float) alpha));
         if (focused && (Util.getMeasuringTimeMs() - this.lastInput) / 500 % 2 == 0) {
+            renderer.pushClip(innerLeft, this.y, innerWidth, this.height);
             renderer.fill(textX + caretX, textY - 1, textX + caretX + 1, textY + 9, Palette.WHITE);
+            renderer.popClip();
         }
-        renderer.popClip();
 
         renderer.fill(this.x, bottom - BAR_SIZE, right, bottom, bar);
+    }
+
+    private void renderText(UIRenderer renderer, float textX, float textY, float alpha) {
+        TextRenderer textRenderer = renderer.getTextRenderer();
+        if (this.isActive() && this.isFocused() && this.caret != this.anchor) {
+            float selectionStart = textX + textRenderer.getWidth(this.text.substring(0, Math.min(this.caret, this.anchor)));
+            float selectionEnd = textX + textRenderer.getWidth(this.text.substring(0, Math.max(this.caret, this.anchor)));
+            renderer.fill(selectionStart, textY - 1, selectionEnd, textY + 9, Colors.withAlpha(Palette.SHINY_GREEN, 0.35F * alpha));
+        }
+        if (this.text.isEmpty() && this.placeholder != null) {
+            renderer.text(this.placeholder, this.x + PADDING, textY, Colors.withAlpha(Palette.SMOKE, 0.6F * alpha));
+        } else if (this.isActive()) {
+            renderer.text(StringRenderable.plain(this.text), textX, textY, Colors.withAlpha(Palette.WHITE, alpha), Colors.withAlpha(Palette.DARK, alpha));
+        } else {
+            renderer.text(StringRenderable.plain(this.text), textX, textY, Colors.withAlpha(Palette.SMOKE, 0.45F * alpha));
+        }
     }
 }
