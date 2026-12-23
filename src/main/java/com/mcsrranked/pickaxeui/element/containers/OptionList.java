@@ -269,9 +269,7 @@ public class OptionList extends ScrollPanel {
         @Override
         public void updateHover(Component hovered) {
             super.updateHover(hovered);
-            Component inside = hovered;
-            while (inside != null && inside != this) inside = inside.getParent();
-            this.highlight.animateTo(inside != null && this.isActive() ? 1 : 0, 50);
+            this.highlight.animateTo(this.isActive() && this.isSelfOrParentOf(hovered) ? 1 : 0, 50);
         }
 
         @Override

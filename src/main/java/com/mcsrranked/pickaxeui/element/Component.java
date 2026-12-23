@@ -72,6 +72,10 @@ public abstract class Component {
         return false;
     }
 
+    public boolean releasesFocusOnEscape() {
+        return true;
+    }
+
     public boolean isFocused() {
         return this.focused;
     }

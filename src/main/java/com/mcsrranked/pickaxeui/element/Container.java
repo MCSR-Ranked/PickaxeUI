@@ -34,6 +34,11 @@ public abstract class Container extends Component {
         return Collections.unmodifiableList(this.children);
     }
 
+    public boolean isSelfOrParentOf(Component component) {
+        while (component != null && component != this) component = component.getParent();
+        return component != null;
+    }
+
     public float getContentX() {
         return this.x;
     }

@@ -8,15 +8,25 @@ import com.mcsrranked.pickaxeui.render.UIRenderer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.Window;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public abstract class PickaxeUIScreen extends Screen {
+
+    private static final Set<Integer> REPEATING_KEYS = new HashSet<>(Arrays.asList(
+            GLFW.GLFW_KEY_BACKSPACE, GLFW.GLFW_KEY_DELETE,
+            GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN,
+            GLFW.GLFW_KEY_PAGE_UP, GLFW.GLFW_KEY_PAGE_DOWN
+    ));
 
     private final Screen parent;
     private final Container root = new Layer();
@@ -27,6 +37,7 @@ public abstract class PickaxeUIScreen extends Screen {
     private double lastMouseX;
     private double lastMouseY;
     private Component focused;
+    private final Set<Integer> heldKeys = new HashSet<>();
     private boolean built;
     private int uiScale = 1;
 
@@ -69,7 +80,12 @@ public abstract class PickaxeUIScreen extends Screen {
 
     @Override
     public void init(MinecraftClient client, int width, int height) {
+        client.keyboard.enableRepeatEvents(true);
         Window window = client.getWindow();
+        this.heldKeys.clear();
+        for (int key = GLFW.GLFW_KEY_SPACE; key <= GLFW.GLFW_KEY_LAST; key++) {
+            if (InputUtil.isKeyPressed(window.getHandle(), key)) this.heldKeys.add(key);
+        }
         double fit = Math.min(window.getFramebufferWidth() / 640.0, window.getFramebufferHeight() / 360.0);
         this.uiScale = Math.max(1, (int) Math.floor(fit / 0.9));
         super.init(client, window.getFramebufferWidth() / this.uiScale, window.getFramebufferHeight() / this.uiScale);
@@ -122,7 +138,8 @@ public abstract class PickaxeUIScreen extends Screen {
 
     @Override
     public void tick() {
-        if (this.focused != null && (!this.focused.isShowing() || !this.focused.isActive())) this.focus(null);
+        boolean attached = this.root.isSelfOrParentOf(this.focused) || this.popups.isSelfOrParentOf(this.focused);
+        if (this.focused != null && (!attached || !this.focused.isShowing() || !this.focused.isActive())) this.focus(null);
         this.root.tick();
         this.popups.tick();
     }
@@ -137,8 +154,11 @@ public abstract class PickaxeUIScreen extends Screen {
             this.closePopups();
             return true;
         }
-        this.focus(target != null && target.isActive() && target.isFocusable() ? target : null);
-        if (target != null && target.isActive() && target.mouseClicked(target.toLocalX(mouseX), target.toLocalY(mouseY), button)) {
+        Component focusTarget = target;
+        while (focusTarget != null && focusTarget.isActive() && !focusTarget.isFocusable()) focusTarget = focusTarget.getParent();
+        this.focus(focusTarget != null && focusTarget.isActive() ? focusTarget : null);
+        for (; target != null && target.isActive(); target = target.getParent()) {
+            if (!target.mouseClicked(target.toLocalX(mouseX), target.toLocalY(mouseY), button)) continue;
             this.pressed = target;
             this.pressedButton = button;
             this.lastMouseX = mouseX;
@@ -189,6 +209,8 @@ public abstract class PickaxeUIScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        boolean repeated = !this.heldKeys.add(keyCode);
+        if (repeated && !REPEATING_KEYS.contains(keyCode)) return true;
         if (keyCode == GLFW.GLFW_KEY_ESCAPE && this.popups.hasChildren()) {
             this.closePopups();
             return true;
@@ -198,7 +220,7 @@ public abstract class PickaxeUIScreen extends Screen {
             return true;
         }
         if (this.focused != null) {
-            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE && this.focused.releasesFocusOnEscape()) {
                 this.focus(null);
                 return true;
             }
@@ -209,6 +231,7 @@ public abstract class PickaxeUIScreen extends Screen {
 
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
+        this.heldKeys.remove(keyCode);
         if (this.focused != null && this.focused.keyReleased(keyCode, scanCode, modifiers)) return true;
         return super.keyReleased(keyCode, scanCode, modifiers);
     }
@@ -235,6 +258,7 @@ public abstract class PickaxeUIScreen extends Screen {
     @Override
     public void removed() {
         this.pressed = null;
+        this.client.keyboard.enableRepeatEvents(false);
     }
 
     @Override
