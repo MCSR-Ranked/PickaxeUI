@@ -8,6 +8,7 @@ import com.mcsrranked.test.page.BlurPage;
 import com.mcsrranked.test.page.ButtonPage;
 import com.mcsrranked.test.page.DropdownPage;
 import com.mcsrranked.test.page.HorizontalTabPage;
+import com.mcsrranked.test.page.IconPage;
 import com.mcsrranked.test.page.InputFieldPage;
 import com.mcsrranked.test.page.ListPage;
 import com.mcsrranked.test.page.LoadingPage;
@@ -27,7 +28,7 @@ import java.util.List;
 
 public class TestScreen extends PickaxeUIScreen {
 
-    private final List<TestPage> pages = Arrays.asList(new ButtonPage(), new TogglePage(), new SliderPage(), new TabPage(), new HorizontalTabPage(), new DropdownPage(), new InputFieldPage(), new TooltipPage(), new PanelPage(), new ScrollPage(), new ListPage(), new LoadingPage(), new BlurPage(), new AnchorPage());
+    private final List<TestPage> pages = Arrays.asList(new ButtonPage(), new TogglePage(), new SliderPage(), new TabPage(), new HorizontalTabPage(), new DropdownPage(), new InputFieldPage(), new TooltipPage(), new PanelPage(), new ScrollPage(), new ListPage(), new LoadingPage(), new IconPage(), new BlurPage(), new AnchorPage());
     private final TabPanel tabs = new TabPanel(Edge.LEFT);
 
     public TestScreen(Screen parent) {

@@ -3,6 +3,7 @@ package com.mcsrranked.pickaxeui.element.components;
 import com.mcsrranked.pickaxeui.element.Component;
 import com.mcsrranked.pickaxeui.render.Colors;
 import com.mcsrranked.pickaxeui.render.Edge;
+import com.mcsrranked.pickaxeui.render.Icon;
 import com.mcsrranked.pickaxeui.render.Palette;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
 import net.minecraft.client.MinecraftClient;
@@ -17,8 +18,10 @@ import java.util.function.Supplier;
 public class Button extends Component {
 
     protected static final int BAR_SIZE = 2;
+    private static final int ICON_GAP = 4;
 
     private final Label label;
+    private Icon icon;
     private Edge anchor = Edge.BOTTOM;
     private Fill fill = Fill.DARK;
     private boolean restOutline = true;
@@ -31,6 +34,12 @@ public class Button extends Component {
 
     public Button setText(Supplier<Text> text) {
         this.label.setText(text);
+        return this;
+    }
+
+    public Button setIcon(Icon icon) {
+        this.icon = icon;
+        this.label.setFade(icon == null ? 3 : 1, 3);
         return this;
     }
 
@@ -65,6 +74,12 @@ public class Button extends Component {
 
     public Label getLabel() {
         return this.label;
+    }
+
+    public float getContentWidth() {
+        int textWidth = this.label.getTextWidth();
+        if (this.icon == null) return textWidth;
+        return this.icon.getWidth() + (textWidth == 0 ? 0 : ICON_GAP + textWidth);
     }
 
     protected float getTextInsetRight() {
@@ -143,9 +158,24 @@ public class Button extends Component {
     }
 
     protected void renderLabel(UIRenderer renderer, int mouseX, int mouseY, float delta) {
-        Edge anchor = this.anchor;
+        float left = this.x + 4 - this.anchor.getDx();
+        float top = this.y - this.anchor.getDy();
+        float available = this.width - 8 - this.getTextInsetRight();
+        if (this.icon != null) {
+            float contentWidth = Math.min(available, this.getContentWidth());
+            if (this.label.getAlign() == Label.Align.CENTER) left = renderer.snap(left + (available - contentWidth) / 2);
+            float iconY = renderer.snap(top + (this.height - this.icon.getHeight()) / 2);
+            if (this.isActive()) {
+                this.icon.draw(renderer, left, iconY, Palette.WHITE, Palette.DARK);
+            } else {
+                this.icon.draw(renderer, left, iconY, Colors.withAlpha(Palette.SMOKE, 0.45F));
+            }
+            left += this.icon.getWidth() + ICON_GAP;
+            available = contentWidth - this.icon.getWidth() - ICON_GAP;
+        }
+        if (available <= 0) return;
         this.label.setActive(this.isActive());
-        this.label.setBounds(this.x + 4 - anchor.getDx(), this.y - anchor.getDy(), this.width - 8 - this.getTextInsetRight(), this.height);
+        this.label.setBounds(left, top, available, this.height);
         this.label.render(renderer, mouseX, mouseY, delta);
     }
 

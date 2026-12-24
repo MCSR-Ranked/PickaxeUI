@@ -7,6 +7,7 @@ import com.mcsrranked.pickaxeui.element.components.Header;
 import com.mcsrranked.pickaxeui.element.components.Label;
 import com.mcsrranked.pickaxeui.render.Colors;
 import com.mcsrranked.pickaxeui.render.Edge;
+import com.mcsrranked.pickaxeui.render.Icon;
 import com.mcsrranked.pickaxeui.render.Palette;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
 import net.minecraft.client.MinecraftClient;
@@ -51,9 +52,7 @@ public class TabPanel extends Container {
 
     public TabPanel setBack(Runnable onPress) {
         this.remove(this.back);
-        // Swap ◀ for icon?
-        //TODO?
-        this.back = this.add(new Button(new LiteralText("◀")).setOnPress(button -> onPress.run()));
+        this.back = this.add(new Button(LiteralText.EMPTY).setIcon(Icon.BACK).setOnPress(button -> onPress.run()));
         return this;
     }
 
@@ -230,7 +229,7 @@ public class TabPanel extends Container {
         for (int i = this.buttons.size() - 1; i >= 0; i--) {
             Component button = this.buttons.get(i);
             if (!button.isVisible()) continue;
-            float buttonWidth = button instanceof Button ? ((Button) button).getLabel().getTextWidth() + 16 : button.getWidth();
+            float buttonWidth = button instanceof Button ? ((Button) button).getContentWidth() + 16 : button.getWidth();
             end -= buttonWidth;
             place(button, end, 0, buttonWidth, ROW_HEIGHT);
             end -= 4;

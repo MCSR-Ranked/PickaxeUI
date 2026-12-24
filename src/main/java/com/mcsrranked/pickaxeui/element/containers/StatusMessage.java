@@ -48,7 +48,7 @@ public class StatusMessage extends Container {
         float top = renderer.snap((this.height - textHeight - buttonSpace) / 2);
         this.label.setBounds(0.5F, top, this.width, textHeight);
         if (this.button.isVisible()) {
-            float buttonWidth = Math.min(this.width, Math.max(60, this.button.getLabel().getTextWidth() + 16));
+            float buttonWidth = Math.min(this.width, Math.max(60, this.button.getContentWidth() + 16));
             this.button.setBounds(renderer.snap((this.width - buttonWidth) / 2), top + textHeight + BUTTON_GAP, buttonWidth, BUTTON_HEIGHT);
         }
         super.render(renderer, mouseX, mouseY, delta);

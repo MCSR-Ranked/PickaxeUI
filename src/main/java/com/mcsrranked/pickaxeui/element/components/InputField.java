@@ -3,6 +3,7 @@ package com.mcsrranked.pickaxeui.element.components;
 import com.mcsrranked.pickaxeui.element.Component;
 import com.mcsrranked.pickaxeui.render.Colors;
 import com.mcsrranked.pickaxeui.render.Edge;
+import com.mcsrranked.pickaxeui.render.Icon;
 import com.mcsrranked.pickaxeui.render.Palette;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
 import net.minecraft.SharedConstants;
@@ -34,6 +35,7 @@ public class InputField extends Component {
     private Consumer<String> onChange = value -> {};
     private Consumer<String> onSubmit = value -> {};
     private Text placeholder;
+    private Icon icon;
     private long lastInput;
     private long rejectedAt;
 
@@ -50,6 +52,11 @@ public class InputField extends Component {
 
     public InputField setPlaceholder(Text placeholder) {
         this.placeholder = placeholder;
+        return this;
+    }
+
+    public InputField setIcon(Icon icon) {
+        this.icon = icon;
         return this;
     }
 
@@ -110,7 +117,7 @@ public class InputField extends Component {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        if (MinecraftClient.getInstance().textRenderer.getWidth(this.text) <= this.width - PADDING * 2) return false;
+        if (MinecraftClient.getInstance().textRenderer.getWidth(this.text) <= this.width - this.getTextInset() - PADDING) return false;
         this.scroll -= amount * 20;
         this.followCaret = false;
         return true;
@@ -235,9 +242,13 @@ public class InputField extends Component {
         return index;
     }
 
+    private float getTextInset() {
+        return this.icon == null ? PADDING : PADDING * 2 + this.icon.getWidth();
+    }
+
     private int indexAt(double mouseX) {
         TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
-        double target = mouseX - (this.x + PADDING) + this.scroll;
+        double target = mouseX - (this.x + this.getTextInset()) + this.scroll;
         int left = 0;
         for (int i = 0; i < this.text.length(); i++) {
             int right = textRenderer.getWidth(this.text.substring(0, i + 1));
@@ -266,8 +277,13 @@ public class InputField extends Component {
         bar = Colors.lerp(bar, Palette.DANGER, flash);
         renderer.outline(this.x, this.y, right, bottom - BAR_SIZE).gradient(outlineFrom, outlineTo).open(Edge.BOTTOM).fadeInto(bar, 4).draw();
 
-        float innerLeft = this.x + PADDING;
-        float innerWidth = this.width - PADDING * 2;
+        if (this.icon != null) {
+            float iconY = renderer.snap(this.y + (this.height - this.icon.getHeight()) / 2) - 1;
+            this.icon.draw(renderer, this.x + PADDING, iconY, focused ? Palette.WHITE : Colors.withAlpha(Palette.SMOKE, active ? 0.6F : 0.3F));
+        }
+
+        float innerLeft = this.x + this.getTextInset();
+        float innerWidth = this.width - this.getTextInset() - PADDING;
         int caretX = textRenderer.getWidth(this.text.substring(0, this.caret));
         if (this.followCaret) {
             if (caretX - this.scroll > innerWidth - 1) this.scroll = caretX - innerWidth + 1;
@@ -277,7 +293,7 @@ public class InputField extends Component {
         float textX = innerLeft - this.scroll;
         float textY = renderer.snap(this.y + (this.height - 8) / 2) - 1;
 
-        renderer.fadeSides(innerLeft, this.y, innerWidth, this.height, 3, 3, alpha -> this.renderText(renderer, textX, textY, (float) alpha));
+        renderer.fadeSides(innerLeft, this.y, innerWidth, this.height, this.icon == null ? 3 : 1, 3, alpha -> this.renderText(renderer, textX, textY, (float) alpha));
         if (focused && (Util.getMeasuringTimeMs() - this.lastInput) / 500 % 2 == 0) {
             renderer.pushClip(innerLeft, this.y, innerWidth, this.height);
             renderer.fill(textX + caretX, textY - 1, textX + caretX + 1, textY + 9, Palette.WHITE);
@@ -295,7 +311,7 @@ public class InputField extends Component {
             renderer.fill(selectionStart, textY - 1, selectionEnd, textY + 9, Colors.withAlpha(Palette.SHINY_GREEN, 0.35F * alpha));
         }
         if (this.text.isEmpty() && this.placeholder != null) {
-            renderer.text(this.placeholder, this.x + PADDING, textY, Colors.withAlpha(Palette.SMOKE, 0.6F * alpha));
+            renderer.text(this.placeholder, this.x + this.getTextInset(), textY, Colors.withAlpha(Palette.SMOKE, 0.6F * alpha));
         } else if (this.isActive()) {
             renderer.text(StringRenderable.plain(this.text), textX, textY, Colors.withAlpha(Palette.WHITE, alpha), Colors.withAlpha(Palette.DARK, alpha));
         } else {

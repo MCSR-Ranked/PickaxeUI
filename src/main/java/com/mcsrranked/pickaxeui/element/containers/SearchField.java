@@ -4,6 +4,7 @@ import com.mcsrranked.pickaxeui.PickaxeUIScreen;
 import com.mcsrranked.pickaxeui.element.Container;
 import com.mcsrranked.pickaxeui.element.components.Button;
 import com.mcsrranked.pickaxeui.element.components.InputField;
+import com.mcsrranked.pickaxeui.render.Icon;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.TranslatableText;
@@ -12,10 +13,8 @@ import java.util.function.Consumer;
 
 public class SearchField extends Container {
 
-    private final InputField field = this.add(new InputField());
-    //Swap × for icon?
-    //TODO
-    private final Button clear = this.add(new Button(new LiteralText("×")));
+    private final InputField field = this.add(new InputField().setIcon(Icon.SEARCH));
+    private final Button clear = this.add(new Button(LiteralText.EMPTY).setIcon(Icon.CLOSE));
     private final Consumer<String> onChange;
 
     public SearchField(Consumer<String> onChange) {

@@ -43,6 +43,10 @@ public class Label extends Component {
         return this;
     }
 
+    public Align getAlign() {
+        return this.align;
+    }
+
     public Label setOverflow(Overflow overflow) {
         this.overflow = overflow;
         return this;

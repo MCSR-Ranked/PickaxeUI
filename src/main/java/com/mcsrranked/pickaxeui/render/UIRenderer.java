@@ -15,6 +15,7 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.StringRenderable;
 import net.minecraft.text.Style;
 import net.minecraft.text.TextColor;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Matrix4f;
 import org.lwjgl.opengl.GL11;
 
@@ -186,6 +187,27 @@ public class UIRenderer {
         RenderSystem.shadeModel(GL11.GL_FLAT);
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
+    }
+
+    public void texture(Identifier texture, float x1, float y1, float x2, float y2, float u1, float v1, float u2, float v2, int color) {
+        Matrix4f model = this.matrices.peek().getModel();
+        BufferBuilder buffer = Tessellator.getInstance().getBuffer();
+        MinecraftClient.getInstance().getTextureManager().bindTexture(texture);
+        RenderSystem.enableBlend();
+        RenderSystem.disableAlphaTest();
+        RenderSystem.defaultBlendFunc();
+        buffer.begin(GL11.GL_QUADS, VertexFormats.POSITION_COLOR_TEXTURE);
+        vertex(buffer, model, x1, y2, u1, v2, color);
+        vertex(buffer, model, x2, y2, u2, v2, color);
+        vertex(buffer, model, x2, y1, u2, v1, color);
+        vertex(buffer, model, x1, y1, u1, v1, color);
+        buffer.end();
+        BufferRenderer.draw(buffer);
+        RenderSystem.disableBlend();
+    }
+
+    private static void vertex(BufferBuilder buffer, Matrix4f model, float x, float y, float u, float v, int argb) {
+        buffer.vertex(model, x, y, 0).color(argb >> 16 & 0xFF, argb >> 8 & 0xFF, argb & 0xFF, argb >>> 24).texture(u, v).next();
     }
 
     private static void vertex(BufferBuilder buffer, Matrix4f model, float x, float y, int argb) {
