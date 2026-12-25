@@ -3,15 +3,8 @@ package com.mcsrranked.pickaxeui.render;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.client.texture.TextureManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
-
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
 
 public final class Icon {
 
@@ -58,21 +51,7 @@ public final class Icon {
     }
 
     private static Icon ofSheet(int column, int row, int width, int height) {
-        Icon texture = texture(SHEET, column * 10 + (10 - width) / 2, row * 10 + (10 - height) / 2, width, height, 60, 30);
-        return of(width, height, (renderer, x, y, drawWidth, drawHeight, color) -> {
-            loadSheet();
-            texture.withSize(drawWidth, drawHeight).draw(renderer, x, y, color);
-        }).withShadow();
-    }
-
-    private static void loadSheet() {
-        TextureManager textures = MinecraftClient.getInstance().getTextureManager();
-        if (textures.getTexture(SHEET) != null) return;
-        try (InputStream image = Icon.class.getResourceAsStream("/assets/pickaxeui/textures/icons.png")) {
-            textures.registerTexture(SHEET, new NativeImageBackedTexture(NativeImage.read(image)));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        return texture(SHEET, column * 10 + (10 - width) / 2, row * 10 + (10 - height) / 2, width, height, 60, 30).withShadow();
     }
 
     public static Icon item(ItemStack stack) {

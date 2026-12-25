@@ -11,7 +11,9 @@ public class TogglePage extends TestPage {
     private final Label[][] labels = new Label[REST_OUTLINES.length][FILLS.length];
     private final Toggle[][][] toggles = new Toggle[REST_OUTLINES.length][FILLS.length][4];
     private final Toggle[][] customToggles = new Toggle[CUSTOM_TEXTS.length][2];
+    private final Toggle[] coloredToggles = new Toggle[4];
     private Label customLabel;
+    private Label coloredLabel;
 
     public TogglePage() {
         super("Toggles");
@@ -39,6 +41,12 @@ public class TogglePage extends TestPage {
                         .setOtherText(new LiteralText(CUSTOM_TEXTS[column][0]), new LiteralText(CUSTOM_TEXTS[column][1])));
             }
         }
+        this.coloredLabel = this.add(new Label(new LiteralText("Colored text")).setStyle(Label.Style.SECONDARY));
+        for (int i = 0; i < this.coloredToggles.length; i++) {
+            boolean[] value = {i % 2 == 1};
+            this.coloredToggles[i] = this.add(new Toggle(() -> value[0], on -> value[0] = on).setColoredText(true));
+            this.coloredToggles[i].setActive(i < 2);
+        }
     }
 
     @Override
@@ -58,6 +66,10 @@ public class TogglePage extends TestPage {
             for (int i = 0; i < 2; i++) {
                 this.customToggles[column][i].setBounds(x + 6 + column * 104 + i * 44, y + 162, 40, 20);
             }
+        }
+        this.coloredLabel.setBounds(x, y + 192, 100, 10);
+        for (int i = 0; i < this.coloredToggles.length; i++) {
+            this.coloredToggles[i].setBounds(x + 6 + i * 44, y + 210, 40, 20);
         }
     }
 }

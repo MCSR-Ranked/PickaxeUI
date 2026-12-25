@@ -23,6 +23,7 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "dev.tildejustin:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation fabricApi.module("fabric-resource-loader-v0", project.fabric_version)
 }
 
 processResources {

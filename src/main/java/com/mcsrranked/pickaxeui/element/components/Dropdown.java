@@ -7,6 +7,7 @@ import com.mcsrranked.pickaxeui.render.Colors;
 import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.pickaxeui.render.Palette;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
+import com.mcsrranked.pickaxeui.theme.Theme;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.sound.SoundEvents;
@@ -161,6 +162,7 @@ public class Dropdown<T> extends Button {
                         .draw();
             }
 
+            Theme.getCurrent().renderOption(renderer, this, selected);
             this.label.setBounds(this.x + 6, this.y, this.width - 10, this.height);
             this.label.setFade(selected ? 4 : 5, 3);
             this.label.render(renderer, mouseX, mouseY, delta);

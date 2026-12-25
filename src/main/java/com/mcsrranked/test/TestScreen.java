@@ -17,6 +17,7 @@ import com.mcsrranked.test.page.ScrollPage;
 import com.mcsrranked.test.page.SliderPage;
 import com.mcsrranked.test.page.TabPage;
 import com.mcsrranked.test.page.TestPage;
+import com.mcsrranked.test.page.ThemePage;
 import com.mcsrranked.test.page.TogglePage;
 import com.mcsrranked.test.page.TooltipPage;
 import net.minecraft.client.gui.screen.Screen;
@@ -28,7 +29,7 @@ import java.util.List;
 
 public class TestScreen extends PickaxeUIScreen {
 
-    private final List<TestPage> pages = Arrays.asList(new ButtonPage(), new TogglePage(), new SliderPage(), new TabPage(), new HorizontalTabPage(), new DropdownPage(), new InputFieldPage(), new TooltipPage(), new PanelPage(), new ScrollPage(), new ListPage(), new LoadingPage(), new IconPage(), new BlurPage(), new AnchorPage());
+    private final List<TestPage> pages = Arrays.asList(new ButtonPage(), new TogglePage(), new SliderPage(), new TabPage(), new HorizontalTabPage(), new DropdownPage(), new InputFieldPage(), new TooltipPage(), new PanelPage(), new ScrollPage(), new ListPage(), new LoadingPage(), new IconPage(), new ThemePage(), new BlurPage(), new AnchorPage());
     private final TabPanel tabs = new TabPanel(Edge.LEFT);
 
     public TestScreen(Screen parent) {

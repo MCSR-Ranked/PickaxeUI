@@ -4,6 +4,7 @@ import com.mcsrranked.pickaxeui.render.Colors;
 import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.pickaxeui.render.Palette;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
+import com.mcsrranked.pickaxeui.theme.Theme;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.sound.PositionedSoundInstance;
@@ -172,7 +173,10 @@ public class Slider extends Button {
         renderer.fill(this.x, barTop, handleX + HANDLE_WIDTH / 2, barTop + BAR_SIZE, filled);
         renderer.fill(handleX + HANDLE_WIDTH / 2, barTop, right, barTop + BAR_SIZE, empty);
         float handleTop = top ? this.y : this.y + this.height - HANDLE_HEIGHT;
-        renderer.fill(handleX, handleTop, handleX + HANDLE_WIDTH, handleTop + HANDLE_HEIGHT, active ? Palette.WHITE : Colors.withAlpha(Palette.SMOKE, 0.45F));
+        Theme.getCurrent().renderBar(renderer, this, this.getAnchor());
+        if (!Theme.getCurrent().renderSliderHandle(renderer, this, handleX + HANDLE_WIDTH / 2)) {
+            renderer.fill(handleX, handleTop, handleX + HANDLE_WIDTH, handleTop + HANDLE_HEIGHT, active ? Palette.WHITE : Colors.withAlpha(Palette.SMOKE, 0.45F));
+        }
 
         this.renderLabel(renderer, mouseX, mouseY, delta);
     }

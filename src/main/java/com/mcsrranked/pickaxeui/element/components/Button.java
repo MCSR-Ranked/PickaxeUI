@@ -6,6 +6,7 @@ import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.pickaxeui.render.Icon;
 import com.mcsrranked.pickaxeui.render.Palette;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
+import com.mcsrranked.pickaxeui.theme.Theme;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.sound.SoundEvents;
@@ -131,6 +132,7 @@ public class Button extends Component {
                 break;
         }
         this.renderLabel(renderer, mouseX, mouseY, delta);
+        Theme.getCurrent().renderBar(renderer, this, this.anchor);
     }
 
     protected void renderFill(UIRenderer renderer) {
