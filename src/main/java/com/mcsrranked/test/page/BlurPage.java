@@ -14,6 +14,7 @@ public class BlurPage extends TestPage {
     private final Button[][] behind = new Button[NAMES.length][ROWS];
     private final Panel[] panels = new Panel[NAMES.length];
     private final Button[] buttons = new Button[NAMES.length];
+    private Button blurred;
     private Button between;
     private Panel over;
     private Panel inner;
@@ -35,6 +36,7 @@ public class BlurPage extends TestPage {
             this.panels[column] = this.add(new Panel().setTitle(new LiteralText("Panel")).setBorder(true).setBlur(column > 0));
             this.buttons[column] = this.panels[column].add(new Button(new LiteralText("In front")));
         }
+        this.blurred = this.add(new Button(new LiteralText("Blurred button")).setBlur(true));
         this.between = this.add(new Button(new LiteralText("Between")));
         this.over = this.add(new Panel().setTitle(new LiteralText("Over it")).setBorder(true).setBlur(true));
         this.inner = this.over.add(new Panel().setBorder(true).setBlur(true));
@@ -52,6 +54,7 @@ public class BlurPage extends TestPage {
             this.panels[column].setBounds(columnX + 10, y + 50, column == 2 ? 100 : 120, column == 2 ? 80 : 112);
             this.buttons[column].setBounds(0, 0, column == 2 ? 88 : 108, 20);
         }
+        this.blurred.setBounds(x + 10, y + 168, 120, 30);
         this.between.setBounds(x + 320, y + 100, 80, 20);
         this.over.setBounds(x + 340, y + 90, 100, 100);
         this.inner.setBounds(4, 8, 80, 60);

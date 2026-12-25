@@ -27,6 +27,7 @@ public class Button extends Component {
     private Edge anchor = Edge.BOTTOM;
     private Fill fill = Fill.DARK;
     private boolean restOutline = true;
+    private boolean blur;
     private BooleanSupplier selected;
     private Consumer<Button> onPress = button -> {};
 
@@ -67,6 +68,11 @@ public class Button extends Component {
 
     public Button setRestOutline(boolean restOutline) {
         this.restOutline = restOutline;
+        return this;
+    }
+
+    public Button setBlur(boolean blur) {
+        this.blur = blur;
         return this;
     }
 
@@ -147,6 +153,7 @@ public class Button extends Component {
     }
 
     protected void renderFill(UIRenderer renderer) {
+        if (this.blur) renderer.blur(this.x, this.y, this.x + this.width, this.y + this.height);
         if (this.fill == Fill.NONE) return;
         float alpha = this.isActive() ? this.fill.alpha : this.fill.alpha / 2;
         renderer.fill(this.x, this.y, this.x + this.width, this.y + this.height, Colors.withAlpha(this.fill.color, alpha));

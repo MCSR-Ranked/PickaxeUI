@@ -3,9 +3,19 @@ package com.mcsrranked.pickaxeui.render;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.client.texture.NativeImage;
+import net.minecraft.client.texture.NativeImageBackedTexture;
+import net.minecraft.client.texture.TextureManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
+import org.apache.commons.codec.digest.DigestUtils;
+import org.apache.logging.log4j.LogManager;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URL;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 public final class Icon {
@@ -35,16 +45,18 @@ public final class Icon {
     private final float height;
     private final Painter painter;
     private final boolean shadow;
+    private final BooleanSupplier loading;
 
-    private Icon(float width, float height, Painter painter, boolean shadow) {
+    private Icon(float width, float height, Painter painter, boolean shadow, BooleanSupplier loading) {
         this.width = width;
         this.height = height;
         this.painter = painter;
         this.shadow = shadow;
+        this.loading = loading;
     }
 
     public static Icon of(float width, float height, Painter painter) {
-        return new Icon(width, height, painter, false);
+        return new Icon(width, height, painter, false, () -> false);
     }
 
     public static Icon texture(Identifier texture, int u, int v, int width, int height, int sheetWidth, int sheetHeight) {
@@ -54,6 +66,27 @@ public final class Icon {
 
     private static Icon ofSheet(int column, int row, int width, int height) {
         return texture(SHEET, column * 10 + (10 - width) / 2, row * 10 + (10 - height) / 2, width, height, 60, 30).withShadow();
+    }
+
+    public static Icon fromUrl(String url, float width, float height) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        TextureManager textures = client.getTextureManager();
+        Identifier texture = new Identifier("pickaxeui", "url/" + DigestUtils.md5Hex(url));
+        boolean[] failed = {false};
+        if (textures.getTexture(texture) == null) {
+            CompletableFuture.runAsync(() -> {
+                try (InputStream stream = new URL(url).openStream()) {
+                    NativeImage image = NativeImage.read(stream);
+                    client.execute(() -> textures.registerTexture(texture, new NativeImageBackedTexture(image)));
+                } catch (IOException exception) {
+                    LogManager.getLogger("PickaxeUI").error("Failed to load the image {}", url, exception);
+                    client.execute(() -> failed[0] = true);
+                }
+            });
+        }
+        return new Icon(width, height, (renderer, x, y, drawWidth, drawHeight, color) -> {
+            if (textures.getTexture(texture) != null) renderer.texture(texture, x, y, x + drawWidth, y + drawHeight, 0, 0, 1, 1, color);
+        }, false, () -> textures.getTexture(texture) == null && !failed[0]);
     }
 
     public static Icon playerHead(Supplier<Identifier> skin) {
@@ -79,11 +112,15 @@ public final class Icon {
     }
 
     public Icon withSize(float width, float height) {
-        return new Icon(width, height, this.painter, this.shadow);
+        return new Icon(width, height, this.painter, this.shadow, this.loading);
     }
 
     public Icon withShadow() {
-        return new Icon(this.width, this.height, this.painter, true);
+        return new Icon(this.width, this.height, this.painter, true, this.loading);
+    }
+
+    public boolean isLoading() {
+        return this.loading.getAsBoolean();
     }
 
     public float getWidth() {
