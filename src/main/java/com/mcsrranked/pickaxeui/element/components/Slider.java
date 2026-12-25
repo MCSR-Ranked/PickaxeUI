@@ -32,6 +32,7 @@ public class Slider extends Button {
     private DoubleFunction<Text> text = value -> new LiteralText(this.format(value));
     private Runnable onRelease = () -> {};
     private boolean dragging;
+    private boolean focusedByMouse;
 
     public Slider(DoubleSupplier value, DoubleConsumer onChange) {
         super(LiteralText.EMPTY);
@@ -109,9 +110,16 @@ public class Slider extends Button {
     }
 
     @Override
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+        this.focusedByMouse = false;
+    }
+
+    @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0) return false;
         this.dragging = true;
+        this.focusedByMouse = true;
         this.setFromMouse(mouseX);
         return true;
     }
@@ -135,6 +143,7 @@ public class Slider extends Button {
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         boolean left = keyCode == GLFW.GLFW_KEY_LEFT;
         if (!left && keyCode != GLFW.GLFW_KEY_RIGHT) return false;
+        this.focusedByMouse = false;
         if (Screen.hasControlDown()) {
             this.setValue(left ? this.min : this.max);
         } else {
@@ -153,7 +162,7 @@ public class Slider extends Button {
 
     @Override
     protected float getOutlineAlpha() {
-        return this.isActive() && (this.dragging || this.isFocused()) ? 1 : super.getOutlineAlpha();
+        return this.isActive() && (this.dragging || this.isFocused() && !this.focusedByMouse) ? 1 : super.getOutlineAlpha();
     }
 
     @Override
