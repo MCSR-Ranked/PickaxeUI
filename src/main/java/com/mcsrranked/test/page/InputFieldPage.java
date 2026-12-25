@@ -2,6 +2,8 @@ package com.mcsrranked.test.page;
 
 import com.mcsrranked.pickaxeui.element.components.InputField;
 import com.mcsrranked.pickaxeui.element.components.Label;
+import com.mcsrranked.pickaxeui.element.components.NumberField;
+import com.mcsrranked.pickaxeui.element.components.TimeField;
 import com.mcsrranked.pickaxeui.element.containers.Panel;
 import net.minecraft.text.LiteralText;
 
@@ -13,8 +15,13 @@ public class InputFieldPage extends TestPage {
             "In a panel"
     };
 
+    private static final String[] NUMBER_NAMES = {"Number, 0 to 100", "Number, 10 to 50", "Time, 0:10 to 60:00", "Time, can be empty"};
+
     private final Label[] labels = new Label[NAMES.length];
     private final InputField[] fields = new InputField[NAMES.length];
+    private final Label[] numberLabels = new Label[NUMBER_NAMES.length];
+    private final NumberField[] numberFields = new NumberField[NUMBER_NAMES.length];
+    private final Label[] valueLabels = new Label[NUMBER_NAMES.length];
     private Panel panel;
 
     public InputFieldPage() {
@@ -44,6 +51,18 @@ public class InputFieldPage extends TestPage {
         this.panel = this.add(new Panel().setTitle(new LiteralText("Room")));
         this.panel.setBorder(true);
         this.fields[6] = this.panel.add(new InputField().setPlaceholder(new LiteralText("Code")));
+
+        int[] values = {5, 25, 600, 0};
+        for (int i = 0; i < NUMBER_NAMES.length; i++) {
+            int index = i;
+            this.numberLabels[i] = this.add(new Label(new LiteralText(NUMBER_NAMES[i])).setStyle(Label.Style.SECONDARY));
+            this.valueLabels[i] = this.add(new Label(new LiteralText("")).setStyle(Label.Style.SECONDARY).setText(() -> new LiteralText("Value: " + values[index])));
+        }
+        this.numberFields[0] = this.add(new NumberField(() -> values[0], value -> values[0] = value).setRange(0, 100));
+        this.numberFields[1] = this.add(new NumberField(() -> values[1], value -> values[1] = value).setRange(10, 50).setStep(5));
+        this.numberFields[2] = this.add(new TimeField(() -> values[2], value -> values[2] = value).setRange(10, 3600));
+        this.numberFields[3] = this.add(new TimeField(() -> values[3], value -> values[3] = value).setRange(10, 3600).setEmptyValue(0));
+        this.numberFields[3].setPlaceholder(new LiteralText("No limit"));
     }
 
     @Override
@@ -57,5 +76,11 @@ public class InputFieldPage extends TestPage {
         this.labels[6].setBounds(x, y + 100, 100, 10);
         this.panel.setBounds(x, y + 112, 112, 46);
         this.fields[6].setBounds(0, 0, 100, 20);
+        for (int i = 0; i < NUMBER_NAMES.length; i++) {
+            int cellX = x + i * 116;
+            this.numberLabels[i].setBounds(cellX, y + 174, 108, 10);
+            this.numberFields[i].setBounds(cellX, y + 186, 60, 20);
+            this.valueLabels[i].setBounds(cellX, y + 210, 108, 10);
+        }
     }
 }

@@ -242,6 +242,10 @@ public class InputField extends Component {
         return index;
     }
 
+    protected String getSuggestion() {
+        return "";
+    }
+
     private float getTextInset() {
         return this.icon == null ? PADDING : PADDING * 2 + this.icon.getWidth();
     }
@@ -314,6 +318,7 @@ public class InputField extends Component {
             renderer.text(this.placeholder, this.x + this.getTextInset(), textY, Colors.withAlpha(Palette.SMOKE, 0.6F * alpha));
         } else if (this.isActive()) {
             renderer.text(StringRenderable.plain(this.text), textX, textY, Colors.withAlpha(Palette.WHITE, alpha), Colors.withAlpha(Palette.DARK, alpha));
+            renderer.text(StringRenderable.plain(this.getSuggestion()), textX + textRenderer.getWidth(this.text) + 1, textY, Colors.withAlpha(Palette.SMOKE, 0.6F * alpha));
         } else {
             renderer.text(StringRenderable.plain(this.text), textX, textY, Colors.withAlpha(Palette.SMOKE, 0.45F * alpha));
         }
