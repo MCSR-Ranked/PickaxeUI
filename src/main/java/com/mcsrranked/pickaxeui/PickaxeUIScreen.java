@@ -4,6 +4,9 @@ import com.mcsrranked.pickaxeui.element.Component;
 import com.mcsrranked.pickaxeui.element.Container;
 import com.mcsrranked.pickaxeui.element.components.Tooltip;
 import com.mcsrranked.pickaxeui.element.containers.ScrollPanel;
+import com.mcsrranked.pickaxeui.render.Colors;
+import com.mcsrranked.pickaxeui.render.Icon;
+import com.mcsrranked.pickaxeui.render.Palette;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
@@ -40,6 +43,8 @@ public abstract class PickaxeUIScreen extends Screen {
     private final Set<Integer> heldKeys = new HashSet<>();
     private boolean built;
     private int uiScale = 1;
+    private Icon background;
+    private float backgroundDim;
 
     protected PickaxeUIScreen(Screen parent, Text title) {
         super(title);
@@ -57,6 +62,11 @@ public abstract class PickaxeUIScreen extends Screen {
 
     protected <T extends Component> T add(T component) {
         return this.root.add(component);
+    }
+
+    public void setBackground(Icon background, float dim) {
+        this.background = background;
+        this.backgroundDim = dim;
     }
 
     public void openPopup(Component popup) {
@@ -101,6 +111,17 @@ public abstract class PickaxeUIScreen extends Screen {
             this.built = true;
         }
         this.layout();
+    }
+
+    @Override
+    public void renderBackground(MatrixStack matrices) {
+        if (this.background == null) {
+            super.renderBackground(matrices);
+            return;
+        }
+        UIRenderer renderer = new UIRenderer(matrices, this.textRenderer, this.uiScale);
+        this.background.withSize(this.width, this.height).draw(renderer, 0, 0, Palette.WHITE);
+        if (this.backgroundDim > 0) renderer.fill(0, 0, this.width, this.height, Colors.withAlpha(0xFF000000, this.backgroundDim));
     }
 
     @Override

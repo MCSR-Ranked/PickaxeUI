@@ -6,6 +6,8 @@ import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 
+import java.util.function.Supplier;
+
 public final class Icon {
 
     private static final Identifier SHEET = new Identifier("pickaxeui", "textures/icons.png");
@@ -52,6 +54,14 @@ public final class Icon {
 
     private static Icon ofSheet(int column, int row, int width, int height) {
         return texture(SHEET, column * 10 + (10 - width) / 2, row * 10 + (10 - height) / 2, width, height, 60, 30).withShadow();
+    }
+
+    public static Icon playerHead(Supplier<Identifier> skin) {
+        return of(8, 8, (renderer, x, y, width, height, color) -> {
+            Identifier texture = skin.get();
+            renderer.texture(texture, x, y, x + width, y + height, 8 / 64F, 8 / 64F, 16 / 64F, 16 / 64F, color);
+            renderer.texture(texture, x, y, x + width, y + height, 40 / 64F, 8 / 64F, 48 / 64F, 16 / 64F, color);
+        });
     }
 
     public static Icon item(ItemStack stack) {

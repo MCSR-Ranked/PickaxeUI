@@ -11,6 +11,7 @@ import com.mcsrranked.pickaxeui.render.UIRenderer;
 import com.mcsrranked.pickaxeui.theme.FallingSnow;
 import com.mcsrranked.pickaxeui.theme.Theme;
 import com.mcsrranked.pickaxeui.theme.WinterTheme;
+import com.mcsrranked.test.TestScreen;
 import net.minecraft.text.LiteralText;
 
 import java.util.Arrays;
@@ -22,6 +23,8 @@ public class ThemePage extends TestPage {
     private Label fallingLabel;
     private Toggle winter;
     private Toggle falling;
+    private Label backgroundLabel;
+    private Toggle background;
     private boolean showFalling;
     private Button wide;
     private Button tall;
@@ -37,6 +40,8 @@ public class ThemePage extends TestPage {
         this.winter = this.add(new Toggle(() -> Theme.getCurrent() instanceof WinterTheme, on -> Theme.setCurrent(on ? new WinterTheme() : Theme.DEFAULT)));
         this.fallingLabel = this.add(new Label(new LiteralText("Falling snow")).setStyle(Label.Style.SECONDARY));
         this.falling = this.add(new Toggle(() -> this.showFalling, on -> this.showFalling = on));
+        this.backgroundLabel = this.add(new Label(new LiteralText("Background image")).setStyle(Label.Style.SECONDARY));
+        this.background = this.add(new Toggle(() -> TestScreen.imageShown, on -> TestScreen.imageShown = on));
         this.wide = this.add(new Button(new LiteralText("Wide")));
         this.tall = this.add(new Button(new LiteralText("Tall")));
 
@@ -72,6 +77,8 @@ public class ThemePage extends TestPage {
         this.winter.setBounds(x + 84, y, 40, 20);
         this.fallingLabel.setBounds(x + 144, y, 80, 20);
         this.falling.setBounds(x + 228, y, 40, 20);
+        this.backgroundLabel.setBounds(x + 288, y, 90, 20);
+        this.background.setBounds(x + 382, y, 40, 20);
         this.wide.setBounds(x, y + 32, 308, 20);
         for (int i = 0; i < this.buttons.length; i++) {
             this.buttons[i].setBounds(x + i % 3 * 104, y + 56 + i / 3 * 24, 100, 20);

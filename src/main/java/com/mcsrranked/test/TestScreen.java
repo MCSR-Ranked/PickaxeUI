@@ -3,6 +3,7 @@ package com.mcsrranked.test;
 import com.mcsrranked.pickaxeui.PickaxeUIScreen;
 import com.mcsrranked.pickaxeui.element.containers.TabPanel;
 import com.mcsrranked.pickaxeui.render.Edge;
+import com.mcsrranked.pickaxeui.render.Icon;
 import com.mcsrranked.test.page.AnchorPage;
 import com.mcsrranked.test.page.BlurPage;
 import com.mcsrranked.test.page.ButtonPage;
@@ -23,17 +24,22 @@ import com.mcsrranked.test.page.TooltipPage;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.LiteralText;
+import net.minecraft.util.Identifier;
 
 import java.util.Arrays;
 import java.util.List;
 
 public class TestScreen extends PickaxeUIScreen {
 
+    public static final Icon IMAGE = Icon.texture(new Identifier("textures/gui/title/background/panorama_0.png"), 0, 0, 16, 16, 16, 16);
+    public static boolean imageShown;
+
     private final List<TestPage> pages = Arrays.asList(new ButtonPage(), new TogglePage(), new SliderPage(), new TabPage(), new HorizontalTabPage(), new DropdownPage(), new InputFieldPage(), new TooltipPage(), new PanelPage(), new ScrollPage(), new ListPage(), new LoadingPage(), new IconPage(), new ThemePage(), new BlurPage(), new AnchorPage());
     private final TabPanel tabs = new TabPanel(Edge.LEFT);
 
     public TestScreen(Screen parent) {
         super(parent, new LiteralText("PickaxeUI Test"));
+        this.setBackground(IMAGE, 0.3F);
     }
 
     @Override
@@ -53,6 +59,10 @@ public class TestScreen extends PickaxeUIScreen {
 
     @Override
     public void renderBackground(MatrixStack matrices) {
-        this.renderBackgroundTexture(0);
+        if (imageShown) {
+            super.renderBackground(matrices);
+        } else {
+            this.renderBackgroundTexture(0);
+        }
     }
 }

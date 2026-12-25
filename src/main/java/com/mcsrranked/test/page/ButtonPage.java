@@ -1,13 +1,18 @@
 package com.mcsrranked.test.page;
 
 import com.mcsrranked.pickaxeui.element.components.Button;
+import com.mcsrranked.pickaxeui.element.components.ImageButton;
 import com.mcsrranked.pickaxeui.element.components.Label;
+import com.mcsrranked.test.TestScreen;
 import net.minecraft.text.LiteralText;
 
 public class ButtonPage extends TestPage {
 
     private final Label[][] labels = new Label[REST_OUTLINES.length][FILLS.length];
     private final Button[][][] groups = new Button[REST_OUTLINES.length][FILLS.length][];
+    private Label imageLabel;
+    private Button imageButton;
+    private Button longImageButton;
 
     public ButtonPage() {
         super("Buttons");
@@ -25,6 +30,9 @@ public class ButtonPage extends TestPage {
                 this.groups[row][column] = group;
             }
         }
+        this.imageLabel = this.add(new Label(new LiteralText("Image")).setStyle(Label.Style.SECONDARY));
+        this.imageButton = this.add(new ImageButton(new LiteralText("Image 1"), () -> TestScreen.IMAGE));
+        this.longImageButton = this.add(new ImageButton(new LiteralText("Image 2 with a title on two lines"), () -> TestScreen.IMAGE));
     }
 
     @Override
@@ -37,5 +45,8 @@ public class ButtonPage extends TestPage {
                 layoutButtonGroup(this.groups[row][column], groupX + 6, groupY + 6);
             }
         }
+        this.imageLabel.setBounds(x + 312, y, 100, 10);
+        this.imageButton.setBounds(x + 318, y + 18, 100, 56);
+        this.longImageButton.setBounds(x + 318, y + 80, 100, 56);
     }
 }

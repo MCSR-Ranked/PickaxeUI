@@ -11,6 +11,7 @@ import com.mcsrranked.pickaxeui.element.components.Toggle;
 import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.pickaxeui.render.Icon;
 import com.mcsrranked.pickaxeui.render.Palette;
+import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -33,12 +34,12 @@ public class IconPage extends TestPage {
     private final Label[] labels = new Label[NAMES.length];
     private final Button[] buttons = new Button[ICONS.length];
     private final Button[] disabledButtons = new Button[ICONS.length];
-    private final Button[] textButtons = new Button[5];
+    private final Button[] textButtons = new Button[6];
     private final Component[] components = new Component[5];
     private final Button[] sideButtons = new Button[SIDES.length];
     private final Button[] narrowButtons = new Button[NARROW_WIDTHS.length];
     private final IconLabel[] images = new IconLabel[ICONS.length + 1];
-    private final IconLabel[] textures = new IconLabel[ITEMS.length + 2];
+    private final IconLabel[] textures = new IconLabel[ITEMS.length + 3];
     private final Button[] itemButtons = new Button[2];
     private final IconLabel[] coveredItems = new IconLabel[ITEMS.length];
     private Dropdown<String> dropdown;
@@ -65,6 +66,8 @@ public class IconPage extends TestPage {
         this.textButtons[3] = this.add(iconButton("Slow mode", Icon.CLOCK));
         this.textButtons[3].setActive(false);
         this.textButtons[4] = this.add(iconButton("Testing long label hello world", Icon.PLUS));
+        Icon head = Icon.playerHead(DefaultSkinHelper::getTexture);
+        this.textButtons[5] = this.add(iconButton("Player 1", head.withSize(14, 14)).setIconAfterText(true));
 
         double[] volume = {0.5};
         boolean[] on = {true};
@@ -91,6 +94,7 @@ public class IconPage extends TestPage {
             this.textures[i + 2] = this.add(new IconLabel(item));
             this.coveredItems[i] = this.add(new IconLabel(item));
         }
+        this.textures[ITEMS.length + 2] = this.add(new IconLabel(head.withSize(16, 16)));
         this.itemButtons[0] = this.add(iconButton("Diamond", Icon.item(new ItemStack(Items.DIAMOND))));
         this.itemButtons[1] = this.add(iconButton("Small Ender Eye", Icon.item(new ItemStack(Items.ENDER_EYE)).withSize(8, 8)));
 
