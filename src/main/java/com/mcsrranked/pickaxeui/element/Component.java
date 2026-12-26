@@ -1,7 +1,7 @@
 package com.mcsrranked.pickaxeui.element;
 
+import com.mcsrranked.pickaxeui.element.components.TooltipPosition;
 import com.mcsrranked.pickaxeui.render.AnimatedValue;
-import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.sound.PositionedSoundInstance;
@@ -24,8 +24,7 @@ public abstract class Component {
     private final AnimatedValue hover = new AnimatedValue(0);
     private Container parent;
     private Supplier<Text> tooltip;
-    private Edge tooltipEdge;
-    private Component tooltipAnchor;
+    private TooltipPosition tooltipPosition;
 
     public void setBounds(float x, float y, float width, float height) {
         this.x = x;
@@ -116,22 +115,13 @@ public abstract class Component {
         return this.tooltip == null ? null : this.tooltip.get();
     }
 
-    public Component setTooltipEdge(Edge tooltipEdge) {
-        this.tooltipEdge = tooltipEdge;
+    public Component setTooltipPosition(TooltipPosition tooltipPosition) {
+        this.tooltipPosition = tooltipPosition;
         return this;
     }
 
-    public Edge getTooltipEdge() {
-        return this.tooltipEdge;
-    }
-
-    public Component setTooltipAnchor(Component tooltipAnchor) {
-        this.tooltipAnchor = tooltipAnchor;
-        return this;
-    }
-
-    public Component getTooltipAnchor() {
-        return this.tooltipAnchor != null || this.parent == null ? this.tooltipAnchor : this.parent.getTooltipAnchor();
+    public TooltipPosition getTooltipPosition() {
+        return this.tooltipPosition;
     }
 
     public Container getParent() {

@@ -7,6 +7,7 @@ import com.mcsrranked.pickaxeui.render.Icon;
 import com.mcsrranked.pickaxeui.render.Palette;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
 import com.mcsrranked.pickaxeui.theme.Theme;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.text.Text;
 
 import java.util.function.BooleanSupplier;
@@ -165,6 +166,11 @@ public class Button extends Component {
         } else {
             this.content.setBounds(this.x + this.contentInset - this.anchor.getDx(), this.y - this.anchor.getDy(), this.width - this.contentInset * 2, this.height);
             this.content.render(renderer, mouseX, mouseY, delta);
+            if (!this.isActive()) {
+                RenderSystem.disableDepthTest();
+                renderer.fill(this.x, this.y, right, bottom, Colors.withAlpha(Palette.REFRESH_BLACK, 0.5F));
+                RenderSystem.enableDepthTest();
+            }
         }
         Theme.getCurrent().renderBar(renderer, this, this.anchor);
     }

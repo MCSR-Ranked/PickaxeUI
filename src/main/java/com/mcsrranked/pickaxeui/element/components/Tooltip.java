@@ -15,7 +15,8 @@ public class Tooltip extends Component {
 
     private static final int PADDING = 4;
     private static final int GAP = 3;
-    private static final int ANCHOR_INSET = 4;
+    private static final int INSET = 4;
+    private static final int MAX_WIDTH = 200;
 
     private final Label label = new Label(new LiteralText("")).setOverflow(Label.Overflow.WRAP);
     private Text text = new LiteralText("");
@@ -24,64 +25,81 @@ public class Tooltip extends Component {
         this.label.setText(() -> this.text);
     }
 
-    public void place(UIRenderer renderer, Text text, Component target, double mouseX, double mouseY, int screenWidth, int screenHeight) {
+    public void place(UIRenderer renderer, Text text, Component hovered, double mouseX, double mouseY, int screenWidth, int screenHeight) {
         this.text = text;
         TextRenderer textRenderer = renderer.getTextRenderer();
-        Component anchor = target.getTooltipAnchor();
-        float anchorWidth = anchor == null ? 0 : anchor.getWidth() - ANCHOR_INSET * 2 - (anchor instanceof ScrollPanel && ((ScrollPanel) anchor).isScrollable() ? ScrollPanel.BAR_SPACE : 0);
+        TooltipPosition position = findPosition(hovered);
+        Component target = position == null || position.getTarget() == null ? hovered : position.getTarget();
+        boolean inside = position != null && position.isInside();
+        float targetWidth = target.getWidth() - (inside && target instanceof ScrollPanel && ((ScrollPanel) target).isScrollable() ? ScrollPanel.BAR_SPACE : 0);
+        float maxWidth = inside ? targetWidth - INSET * 2 : MAX_WIDTH + PADDING * 2;
         int textWidth = 0;
         int lineCount = 0;
-        for (StringRenderable line : textRenderer.wrapLines(text, anchor == null ? 200 : (int) anchorWidth - PADDING * 2)) {
+        for (StringRenderable line : textRenderer.wrapLines(text, Math.max(1, (int) maxWidth - PADDING * 2))) {
             textWidth = Math.max(textWidth, textRenderer.getWidth(line));
             lineCount++;
         }
-        float boxWidth = anchor == null ? textWidth + PADDING * 2 : anchorWidth;
+        float boxWidth = inside && position.isFullWidth() ? maxWidth : textWidth + PADDING * 2;
         float boxHeight = lineCount * Label.LINE_HEIGHT - 2 + PADDING * 2;
+        double targetX = target.toScreenX(target.getX());
+        double targetY = target.toScreenY(target.getY());
 
+        boolean avoidHovered = target != hovered;
         double boxX;
         double boxY;
-        Edge edge = target.getTooltipEdge();
-        if (anchor != null) {
-            double anchorTop = anchor.toScreenY(anchor.getY());
-            boxX = anchor.toScreenX(anchor.getX()) + ANCHOR_INSET;
-            boxY = anchorTop + anchor.getHeight() - boxHeight - ANCHOR_INSET;
-            if (target.toScreenY(target.getY()) + target.getHeight() > boxY) boxY = anchorTop + ANCHOR_INSET;
-        } else if (edge == null) {
+        if (position == null) {
             boxX = mouseX + 12;
             boxY = mouseY - 12;
             if (boxX + boxWidth > screenWidth) boxX = mouseX - 12 - boxWidth;
+        } else if (position.getSide() == null) {
+            boxX = targetX + position.getCustomX();
+            boxY = targetY + position.getCustomY();
+        } else if (position.getSide().getDx() == 0) {
+            double hoveredY = hovered.toScreenY(hovered.getY());
+            boxX = align(position, targetX, targetWidth, boxWidth);
+            boxY = attach(position, targetY, target.getHeight(), boxHeight, screenHeight, avoidHovered, hoveredY, hovered.getHeight());
         } else {
-            float targetX = (float) target.toScreenX(target.getX());
-            float targetY = (float) target.toScreenY(target.getY());
-            float targetRight = targetX + target.getWidth();
-            float targetBottom = targetY + target.getHeight();
-            switch (edge) {
-                case TOP:
-                    boxX = targetX;
-                    boxY = targetY - GAP - boxHeight;
-                    if (boxY < 0) boxY = targetBottom + GAP;
-                    break;
-                case BOTTOM:
-                    boxX = targetX;
-                    boxY = targetBottom + GAP;
-                    if (boxY + boxHeight > screenHeight) boxY = targetY - GAP - boxHeight;
-                    break;
-                case LEFT:
-                    boxX = targetX - GAP - boxWidth;
-                    boxY = targetY;
-                    if (boxX < 0) boxX = targetRight + GAP;
-                    break;
-                default:
-                    boxX = targetRight + GAP;
-                    boxY = targetY;
-                    if (boxX + boxWidth > screenWidth) boxX = targetX - GAP - boxWidth;
-                    break;
-            }
+            double hoveredX = hovered.toScreenX(hovered.getX());
+            boxX = attach(position, targetX, targetWidth, boxWidth, screenWidth, avoidHovered, hoveredX, hovered.getWidth());
+            boxY = align(position, targetY, target.getHeight(), boxHeight);
         }
 
         boxX = Math.max(2, Math.min(boxX, screenWidth - boxWidth - 2));
         boxY = Math.max(2, Math.min(boxY, screenHeight - boxHeight - 2));
         this.setBounds(renderer.snap(boxX), renderer.snap(boxY), boxWidth, boxHeight);
+    }
+
+    private static TooltipPosition findPosition(Component hovered) {
+        for (Component component = hovered; component != null; component = component.getParent()) {
+            if (component.getTooltipPosition() != null) return component.getTooltipPosition();
+        }
+        return null;
+    }
+
+    private static double align(TooltipPosition position, double start, float length, float boxLength) {
+        int inset = position.isInside() ? INSET : 0;
+        switch (position.getAlign()) {
+            case START:
+                return start + inset;
+            case END:
+                return start + length - boxLength - inset;
+            default:
+                return start + (length - boxLength) / 2;
+        }
+    }
+
+    private static double attach(TooltipPosition position, double start, float length, float boxLength, int screenLength, boolean avoidHovered, double hoveredStart, float hoveredLength) {
+        boolean before = position.getSide() == Edge.TOP || position.getSide() == Edge.LEFT;
+        double attached = attach(position.isInside(), before, start, length, boxLength);
+        boolean flip = position.isInside()
+                ? avoidHovered && attached < hoveredStart + hoveredLength && attached + boxLength > hoveredStart
+                : attached < 0 || attached + boxLength > screenLength;
+        return flip ? attach(position.isInside(), !before, start, length, boxLength) : attached;
+    }
+
+    private static double attach(boolean inside, boolean before, double start, float length, float boxLength) {
+        if (inside) return before ? start + INSET : start + length - boxLength - INSET;
+        return before ? start - GAP - boxLength : start + length + GAP;
     }
 
     @Override

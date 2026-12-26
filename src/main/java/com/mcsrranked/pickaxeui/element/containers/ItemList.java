@@ -4,6 +4,7 @@ import com.mcsrranked.pickaxeui.element.Component;
 import com.mcsrranked.pickaxeui.element.Container;
 import com.mcsrranked.pickaxeui.element.components.Label;
 import com.mcsrranked.pickaxeui.element.components.LoadingIndicator;
+import com.mcsrranked.pickaxeui.element.components.TooltipPosition;
 import com.mcsrranked.pickaxeui.render.AnimatedValue;
 import com.mcsrranked.pickaxeui.render.Colors;
 import com.mcsrranked.pickaxeui.render.Edge;
@@ -328,8 +329,8 @@ public class ItemList<T> extends ScrollPanel {
         }
 
         @Override
-        public Edge getTooltipEdge() {
-            return this.row.getTooltipEdge();
+        public TooltipPosition getTooltipPosition() {
+            return this.row.getTooltipPosition();
         }
 
         @Override

@@ -3,6 +3,7 @@ package com.mcsrranked.test.page;
 import com.mcsrranked.pickaxeui.PickaxeUIScreen;
 import com.mcsrranked.pickaxeui.element.components.InputField;
 import com.mcsrranked.pickaxeui.element.components.Toggle;
+import com.mcsrranked.pickaxeui.element.components.TooltipPosition;
 import com.mcsrranked.pickaxeui.element.containers.OptionList;
 import com.mcsrranked.pickaxeui.element.containers.OptionTabs;
 import com.mcsrranked.pickaxeui.render.Colors;
@@ -23,7 +24,7 @@ public class TabPage extends TestPage {
         this.tabs.setBack(() -> PickaxeUIScreen.current().onClose());
         this.tabs.setTitle(new LiteralText("Settings"));
         this.tabs.setSearchable(true).setAllTab(true);
-        this.tabs.getList().setTooltipAnchor(this.tabs.getList());
+        this.tabs.getList().setTooltipPosition(TooltipPosition.inside(Edge.BOTTOM).setTarget(this.tabs.getList()).setFullWidth(true));
 
         OptionList.Category[] categories = new OptionList.Category[5];
         for (int i = 0; i < categories.length; i++) {

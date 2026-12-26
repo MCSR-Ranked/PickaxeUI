@@ -5,6 +5,7 @@ import com.mcsrranked.pickaxeui.element.Container;
 import com.mcsrranked.pickaxeui.element.components.Button;
 import com.mcsrranked.pickaxeui.element.components.Header;
 import com.mcsrranked.pickaxeui.element.components.Label;
+import com.mcsrranked.pickaxeui.element.components.TooltipPosition;
 import com.mcsrranked.pickaxeui.render.Colors;
 import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.pickaxeui.render.Icon;
@@ -413,8 +414,8 @@ public class TabPanel extends Container {
         }
 
         @Override
-        public Tab setTooltipEdge(Edge tooltipEdge) {
-            super.setTooltipEdge(tooltipEdge);
+        public Tab setTooltipPosition(TooltipPosition tooltipPosition) {
+            super.setTooltipPosition(tooltipPosition);
             return this;
         }
 

@@ -5,9 +5,9 @@ import com.mcsrranked.pickaxeui.element.Container;
 import com.mcsrranked.pickaxeui.element.components.Header;
 import com.mcsrranked.pickaxeui.element.components.Label;
 import com.mcsrranked.pickaxeui.element.components.Toggle;
+import com.mcsrranked.pickaxeui.element.components.TooltipPosition;
 import com.mcsrranked.pickaxeui.render.AnimatedValue;
 import com.mcsrranked.pickaxeui.render.Colors;
-import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.pickaxeui.render.Palette;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
 import net.minecraft.text.LiteralText;
@@ -234,8 +234,8 @@ public class OptionList extends ScrollPanel {
         }
 
         @Override
-        public Option setTooltipEdge(Edge tooltipEdge) {
-            super.setTooltipEdge(tooltipEdge);
+        public Option setTooltipPosition(TooltipPosition tooltipPosition) {
+            super.setTooltipPosition(tooltipPosition);
             return this;
         }
 
