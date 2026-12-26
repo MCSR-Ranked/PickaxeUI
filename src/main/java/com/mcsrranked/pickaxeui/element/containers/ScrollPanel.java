@@ -9,7 +9,7 @@ import com.mcsrranked.pickaxeui.render.UIRenderer;
 
 public class ScrollPanel extends Panel {
 
-    private static final int BAR_SPACE = 6;
+    public static final int BAR_SPACE = 6;
     private static final int GLIDE_MS = 80;
 
     private final AnimatedValue scroll = new AnimatedValue(0);

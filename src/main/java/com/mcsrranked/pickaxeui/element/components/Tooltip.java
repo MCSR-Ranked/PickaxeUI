@@ -1,6 +1,7 @@
 package com.mcsrranked.pickaxeui.element.components;
 
 import com.mcsrranked.pickaxeui.element.Component;
+import com.mcsrranked.pickaxeui.element.containers.ScrollPanel;
 import com.mcsrranked.pickaxeui.render.Colors;
 import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.pickaxeui.render.Palette;
@@ -14,6 +15,7 @@ public class Tooltip extends Component {
 
     private static final int PADDING = 4;
     private static final int GAP = 3;
+    private static final int ANCHOR_INSET = 4;
 
     private final Label label = new Label(new LiteralText("")).setOverflow(Label.Overflow.WRAP);
     private Text text = new LiteralText("");
@@ -25,19 +27,26 @@ public class Tooltip extends Component {
     public void place(UIRenderer renderer, Text text, Component target, double mouseX, double mouseY, int screenWidth, int screenHeight) {
         this.text = text;
         TextRenderer textRenderer = renderer.getTextRenderer();
+        Component anchor = target.getTooltipAnchor();
+        float anchorWidth = anchor == null ? 0 : anchor.getWidth() - ANCHOR_INSET * 2 - (anchor instanceof ScrollPanel ? ScrollPanel.BAR_SPACE : 0);
         int textWidth = 0;
         int lineCount = 0;
-        for (StringRenderable line : textRenderer.wrapLines(text, 200)) {
+        for (StringRenderable line : textRenderer.wrapLines(text, anchor == null ? 200 : (int) anchorWidth - PADDING * 2)) {
             textWidth = Math.max(textWidth, textRenderer.getWidth(line));
             lineCount++;
         }
-        float boxWidth = textWidth + PADDING * 2;
+        float boxWidth = anchor == null ? textWidth + PADDING * 2 : anchorWidth;
         float boxHeight = lineCount * Label.LINE_HEIGHT - 2 + PADDING * 2;
 
         double boxX;
         double boxY;
         Edge edge = target.getTooltipEdge();
-        if (edge == null) {
+        if (anchor != null) {
+            double anchorTop = anchor.toScreenY(anchor.getY());
+            boxX = anchor.toScreenX(anchor.getX()) + ANCHOR_INSET;
+            boxY = anchorTop + anchor.getHeight() - boxHeight - ANCHOR_INSET;
+            if (target.toScreenY(target.getY()) + target.getHeight() > boxY) boxY = anchorTop + ANCHOR_INSET;
+        } else if (edge == null) {
             boxX = mouseX + 12;
             boxY = mouseY - 12;
             if (boxX + boxWidth > screenWidth) boxX = mouseX - 12 - boxWidth;

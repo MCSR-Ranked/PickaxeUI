@@ -22,6 +22,7 @@ public abstract class Component {
     private Container parent;
     private Supplier<Text> tooltip;
     private Edge tooltipEdge;
+    private Component tooltipAnchor;
 
     public void setBounds(float x, float y, float width, float height) {
         this.x = x;
@@ -119,6 +120,15 @@ public abstract class Component {
 
     public Edge getTooltipEdge() {
         return this.tooltipEdge;
+    }
+
+    public Component setTooltipAnchor(Component tooltipAnchor) {
+        this.tooltipAnchor = tooltipAnchor;
+        return this;
+    }
+
+    public Component getTooltipAnchor() {
+        return this.tooltipAnchor != null || this.parent == null ? this.tooltipAnchor : this.parent.getTooltipAnchor();
     }
 
     public Container getParent() {

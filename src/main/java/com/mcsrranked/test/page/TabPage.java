@@ -23,6 +23,7 @@ public class TabPage extends TestPage {
         this.tabs.setBack(() -> PickaxeUIScreen.current().onClose());
         this.tabs.setTitle(new LiteralText("Settings"));
         this.tabs.setSearchable(true).setAllTab(true);
+        this.tabs.getList().setTooltipAnchor(this.tabs.getList());
 
         OptionList.Category[] categories = new OptionList.Category[5];
         for (int i = 0; i < categories.length; i++) {
