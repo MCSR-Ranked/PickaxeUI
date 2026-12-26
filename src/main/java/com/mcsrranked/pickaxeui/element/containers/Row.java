@@ -56,15 +56,27 @@ public class Row extends Container {
     @Override
     public void setBounds(float x, float y, float width, float height) {
         super.setBounds(x, y, width, height);
-        float length = this.getLength();
-        int count = this.getChildren().size();
-        float used = Math.max(0, count - 1) * this.gap;
-        for (float size : this.sizes.values()) used += size;
-        int flexible = count - this.sizes.size();
-        float share = flexible == 0 ? 0 : Math.max(0, length - used) / flexible;
-        float start = this.getStart(flexible == 0 ? length - used : 0);
+        this.layoutCells();
+    }
+
+    private void layoutCells() {
+        int count = 0;
+        int flexible = 0;
+        float used = 0;
         for (Component child : this.getChildren()) {
-            float size = this.sizes.getOrDefault(child, share);
+            if (!child.isVisible()) continue;
+            count++;
+            if (this.sizes.containsKey(child)) used += this.sizes.get(child);
+            else flexible++;
+        }
+        float available = Math.max(0, this.getLength() - Math.max(0, count - 1) * this.gap);
+        float scale = used > available ? available / used : 1;
+        float free = available - used * scale;
+        float share = flexible == 0 ? 0 : free / flexible;
+        float start = this.getStart(flexible == 0 ? free : 0);
+        for (Component child : this.getChildren()) {
+            if (!child.isVisible()) continue;
+            float size = this.sizes.containsKey(child) ? this.sizes.get(child) * scale : share;
             this.placeCell(child, start, size, this.inset);
             start += size + this.gap;
         }
@@ -84,6 +96,7 @@ public class Row extends Container {
 
     @Override
     protected void renderSelf(UIRenderer renderer, int mouseX, int mouseY, float delta) {
+        this.layoutCells();
         if (this.topLine) renderer.fill(this.x, this.y, this.x + this.width, this.y + 1, Colors.withAlpha(Palette.SMOKE, 0.15F));
     }
 }

@@ -11,7 +11,7 @@ public class Column extends Row {
 
     @Override
     protected float getStart(float unused) {
-        return Math.max(0, (int) (unused / 2));
+        return Math.max(0, Math.round(unused / 2));
     }
 
     @Override

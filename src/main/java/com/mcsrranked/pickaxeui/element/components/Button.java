@@ -20,6 +20,8 @@ public class Button extends Component {
 
     private final Label label;
     private Icon icon;
+    private Component content;
+    private int contentInset;
     private boolean iconAfterText;
     private Edge anchor = Edge.BOTTOM;
     private Fill fill = Fill.DARK;
@@ -41,6 +43,12 @@ public class Button extends Component {
     public Button setIcon(Icon icon) {
         this.icon = icon;
         this.updateFade();
+        return this;
+    }
+
+    public Button setContent(Component content, int inset) {
+        this.content = content;
+        this.contentInset = inset;
         return this;
     }
 
@@ -152,7 +160,12 @@ public class Button extends Component {
                 renderer.fill(right - BAR_SIZE, this.y, right, bottom, bar);
                 break;
         }
-        this.renderLabel(renderer, mouseX, mouseY, delta);
+        if (this.content == null) {
+            this.renderLabel(renderer, mouseX, mouseY, delta);
+        } else {
+            this.content.setBounds(this.x + this.contentInset - this.anchor.getDx(), this.y - this.anchor.getDy(), this.width - this.contentInset * 2, this.height);
+            this.content.render(renderer, mouseX, mouseY, delta);
+        }
         Theme.getCurrent().renderBar(renderer, this, this.anchor);
     }
 

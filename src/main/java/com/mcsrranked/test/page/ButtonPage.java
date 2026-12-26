@@ -1,8 +1,11 @@
 package com.mcsrranked.test.page;
 
 import com.mcsrranked.pickaxeui.element.components.Button;
+import com.mcsrranked.pickaxeui.element.components.IconLabel;
 import com.mcsrranked.pickaxeui.element.components.ImageButton;
 import com.mcsrranked.pickaxeui.element.components.Label;
+import com.mcsrranked.pickaxeui.element.containers.Column;
+import com.mcsrranked.pickaxeui.element.containers.Row;
 import com.mcsrranked.pickaxeui.render.Icon;
 import com.mcsrranked.test.TestScreen;
 import net.minecraft.text.LiteralText;
@@ -15,6 +18,7 @@ public class ButtonPage extends TestPage {
     private Button imageButton;
     private Button longImageButton;
     private Button webImageButton;
+    private Button contentButton;
 
     public ButtonPage() {
         super("Buttons");
@@ -37,6 +41,9 @@ public class ButtonPage extends TestPage {
         this.longImageButton = this.add(new ImageButton(new LiteralText("Image 2 with a title on two lines"), () -> TestScreen.IMAGE));
         Icon webImage = Icon.fromUrl("https://raw.githubusercontent.com/MCSR-Ranked/PickaxeUI/main/src/main/resources/assets/pickaxeui/textures/winter_widgets.png", 94, 50);
         this.webImageButton = this.add(new ImageButton(new LiteralText("Image 3 from a link"), () -> webImage));
+        this.contentButton = this.add(new Button(LiteralText.EMPTY).setContent(new Row()
+                .addCell(new IconLabel(Icon.SETTINGS), 8)
+                .addCell(new Column().setGap(1).addCell(new Label(new LiteralText("Two lines")), 10).addCell(new Label(new LiteralText("in a button")).setStyle(Label.Style.SECONDARY), 10)), 6));
     }
 
     @Override
@@ -53,5 +60,6 @@ public class ButtonPage extends TestPage {
         this.imageButton.setBounds(x + 318, y + 18, 100, 56);
         this.longImageButton.setBounds(x + 318, y + 80, 100, 56);
         this.webImageButton.setBounds(x + 318, y + 142, 100, 56);
+        this.contentButton.setBounds(x + 318, y + 204, 100, 32);
     }
 }
