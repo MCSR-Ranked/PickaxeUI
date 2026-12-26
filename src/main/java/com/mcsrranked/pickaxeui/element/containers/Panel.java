@@ -51,7 +51,7 @@ public class Panel extends Container {
     }
 
     protected int getPadding() {
-        return this.padding;
+        return Math.max(this.padding, this.getInset());
     }
 
     protected int getInset() {
@@ -59,7 +59,7 @@ public class Panel extends Container {
     }
 
     public float getContentWidth() {
-        return this.width - this.padding * 2;
+        return this.width - this.getPadding() * 2;
     }
 
     public Label getTitleLabel() {
@@ -72,12 +72,12 @@ public class Panel extends Container {
 
     @Override
     public float getContentX() {
-        return this.x + this.padding;
+        return this.x + this.getPadding();
     }
 
     @Override
     public float getContentY() {
-        return this.y + this.getHeaderHeight() + this.padding;
+        return this.y + this.getHeaderHeight() + this.getPadding();
     }
 
     @Override

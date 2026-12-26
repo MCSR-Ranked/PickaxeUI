@@ -361,9 +361,11 @@ public class ItemList<T> extends ScrollPanel {
                 renderer.fill(left, this.y, left + BAR_SIZE, bottom, Palette.SHINY_GREEN);
                 left += BAR_SIZE;
             }
-            if (hover > 0 || selected) {
+            float rest = selected ? 0.15F : 0;
+            float outline = rest + (1 - rest) * hover;
+            if (outline > 0) {
                 renderer.outline(left, this.y, right, bottom)
-                        .gradient(Colors.withAlpha(Palette.WHITE, hover), Colors.withAlpha(Palette.SMOKE, hover))
+                        .gradient(Colors.withAlpha(Palette.WHITE, outline), Colors.withAlpha(Palette.SMOKE, outline))
                         .open(selected ? Edge.LEFT : null)
                         .fadeInto(Palette.SHINY_GREEN, 4)
                         .draw();

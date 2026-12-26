@@ -46,6 +46,7 @@ public class ListPage extends TestPage {
             this.labels[i].setText(() -> new LiteralText(index == 0 ? this.picked : index == 1 ? this.opened : name));
         }
 
+        this.pick.setBorder(true);
         this.pick.setRowHeight(28);
         this.pick.setItems(numbers(40));
         this.pick.setOnSelect(this::onPicked);
