@@ -146,6 +146,18 @@ public class UIRenderer {
         this.quad(x1, y1, x2, y2, top, top, bottom, bottom);
     }
 
+    public void line(float x1, float y1, float x2, float y2, float thickness, int color) {
+        if (x2 < x1) {
+            this.line(x2, y2, x1, y1, thickness, color);
+            return;
+        }
+        double length = Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
+        if (length == 0) return;
+        float offsetX = (float) ((y1 - y2) / length * thickness / 2);
+        float offsetY = (float) ((x2 - x1) / length * thickness / 2);
+        this.quad(x1 + offsetX, y1 + offsetY, x2 + offsetX, y2 + offsetY, x2 - offsetX, y2 - offsetY, x1 - offsetX, y1 - offsetY, color, color, color, color);
+    }
+
     public Outline outline(float x1, float y1, float x2, float y2) {
         return new Outline(x1, y1, x2, y2);
     }
@@ -179,6 +191,10 @@ public class UIRenderer {
     }
 
     private void quad(float x1, float y1, float x2, float y2, int topLeft, int topRight, int bottomRight, int bottomLeft) {
+        this.quad(x1, y2, x2, y2, x2, y1, x1, y1, bottomLeft, bottomRight, topRight, topLeft);
+    }
+
+    private void quad(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, int color1, int color2, int color3, int color4) {
         Matrix4f model = this.matrices.peek().getModel();
         BufferBuilder buffer = Tessellator.getInstance().getBuffer();
         RenderSystem.enableBlend();
@@ -188,10 +204,10 @@ public class UIRenderer {
         RenderSystem.defaultBlendFunc();
         RenderSystem.shadeModel(GL11.GL_SMOOTH);
         buffer.begin(GL11.GL_QUADS, VertexFormats.POSITION_COLOR);
-        vertex(buffer, model, x1, y2, Colors.withAlpha(bottomLeft, this.alpha));
-        vertex(buffer, model, x2, y2, Colors.withAlpha(bottomRight, this.alpha));
-        vertex(buffer, model, x2, y1, Colors.withAlpha(topRight, this.alpha));
-        vertex(buffer, model, x1, y1, Colors.withAlpha(topLeft, this.alpha));
+        vertex(buffer, model, x1, y1, Colors.withAlpha(color1, this.alpha));
+        vertex(buffer, model, x2, y2, Colors.withAlpha(color2, this.alpha));
+        vertex(buffer, model, x3, y3, Colors.withAlpha(color3, this.alpha));
+        vertex(buffer, model, x4, y4, Colors.withAlpha(color4, this.alpha));
         buffer.end();
         BufferRenderer.draw(buffer);
         RenderSystem.shadeModel(GL11.GL_FLAT);

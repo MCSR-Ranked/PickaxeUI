@@ -7,6 +7,7 @@ import com.mcsrranked.pickaxeui.render.Icon;
 import com.mcsrranked.test.page.AnchorPage;
 import com.mcsrranked.test.page.BlurPage;
 import com.mcsrranked.test.page.ButtonPage;
+import com.mcsrranked.test.page.ChartPage;
 import com.mcsrranked.test.page.DropdownPage;
 import com.mcsrranked.test.page.HorizontalTabPage;
 import com.mcsrranked.test.page.IconPage;
@@ -34,7 +35,7 @@ public class TestScreen extends PickaxeUIScreen {
     public static final Icon IMAGE = Icon.texture(new Identifier("textures/gui/title/background/panorama_0.png"), 0, 0, 16, 16, 16, 16);
     public static boolean imageShown;
 
-    private final List<TestPage> pages = Arrays.asList(new ButtonPage(), new TogglePage(), new SliderPage(), new TabPage(), new HorizontalTabPage(), new DropdownPage(), new InputFieldPage(), new TooltipPage(), new PanelPage(), new ScrollPage(), new ListPage(), new LoadingPage(), new IconPage(), new ThemePage(), new BlurPage(), new AnchorPage());
+    private final List<TestPage> pages = Arrays.asList(new ButtonPage(), new TogglePage(), new SliderPage(), new TabPage(), new HorizontalTabPage(), new DropdownPage(), new InputFieldPage(), new TooltipPage(), new PanelPage(), new ScrollPage(), new ListPage(), new LoadingPage(), new ChartPage(), new IconPage(), new ThemePage(), new BlurPage(), new AnchorPage());
     private final TabPanel tabs = new TabPanel(Edge.LEFT);
 
     public TestScreen(Screen parent) {

@@ -123,7 +123,7 @@ public class ScrollPanel extends Panel {
 
     @Override
     protected boolean isInView(Component child) {
-        float top = this.getContentStart() + child.getY() - this.offset;
+        float top = this.topOf(child) - this.offset;
         return top + child.getHeight() > this.drawnTop && top < this.drawnBottom;
     }
 
