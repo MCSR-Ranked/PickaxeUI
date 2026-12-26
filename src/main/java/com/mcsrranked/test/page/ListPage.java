@@ -5,6 +5,7 @@ import com.mcsrranked.pickaxeui.element.components.Button;
 import com.mcsrranked.pickaxeui.element.components.Label;
 import com.mcsrranked.pickaxeui.element.containers.ItemList;
 import com.mcsrranked.pickaxeui.element.containers.SearchField;
+import com.mcsrranked.pickaxeui.render.Palette;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
 import net.minecraft.text.LiteralText;
 
@@ -52,7 +53,7 @@ public class ListPage extends TestPage {
         this.pick.setOnSelect(this::onPicked);
         this.pick.setOnOpen(number -> this.picked = "Opened item " + number);
         this.open = this.add(new Button(new LiteralText("Open")).setOnPress(button -> this.picked = "Opened item " + this.pick.getSelected()));
-        this.remove = this.add(new Button(new LiteralText("Delete")).setOnPress(button -> this.pick.removeItem(this.pick.getSelected())));
+        this.remove = this.add(new Button(new LiteralText("Delete")).setBarColor(Palette.DANGER).setOnPress(button -> this.pick.removeItem(this.pick.getSelected())));
         this.onPicked(null);
 
         this.ranks.setRowHeight(16);

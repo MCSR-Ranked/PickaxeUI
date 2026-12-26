@@ -28,6 +28,7 @@ public class Button extends Component {
     private Fill fill = Fill.DARK;
     private boolean restOutline = true;
     private boolean blur;
+    private int barColor = Palette.SHINY_GREEN;
     private BooleanSupplier selected;
     private Consumer<Button> onPress = button -> {};
 
@@ -73,6 +74,11 @@ public class Button extends Component {
 
     public Button setBlur(boolean blur) {
         this.blur = blur;
+        return this;
+    }
+
+    public Button setBarColor(int barColor) {
+        this.barColor = barColor;
         return this;
     }
 
@@ -124,7 +130,7 @@ public class Button extends Component {
     public void render(UIRenderer renderer, int mouseX, int mouseY, float delta) {
         int bar;
         if (this.selected == null && this.isActive()) {
-            bar = Colors.lerp(Palette.SHINY_GREEN, Palette.WHITE, this.getHoverProgress());
+            bar = Colors.lerp(this.barColor, Palette.WHITE, this.getHoverProgress());
         } else {
             bar = this.isSelected() ? Palette.SHINY_GREEN : this.getOffBarColor();
             if (!this.isActive()) bar = Colors.withAlpha(bar, 0.5F);
