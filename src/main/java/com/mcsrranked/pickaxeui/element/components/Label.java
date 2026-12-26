@@ -23,6 +23,7 @@ public class Label extends Component {
     private Overflow overflow = Overflow.SCROLL;
     private int fadeLeft = 3;
     private int fadeRight = 3;
+    private int scale = 1;
 
     public Label(Text text) {
         this.text = () -> text;
@@ -58,16 +59,21 @@ public class Label extends Component {
         return this;
     }
 
+    public Label setScale(int scale) {
+        this.scale = scale;
+        return this;
+    }
+
     public Text getText() {
         return this.text.get();
     }
 
     public int getLineCount(float width) {
-        return MinecraftClient.getInstance().textRenderer.wrapLines(this.text.get(), (int) width).size();
+        return MinecraftClient.getInstance().textRenderer.wrapLines(this.text.get(), (int) width / this.scale).size();
     }
 
     public int getTextWidth() {
-        return MinecraftClient.getInstance().textRenderer.getWidth(this.text.get());
+        return MinecraftClient.getInstance().textRenderer.getWidth(this.text.get()) * this.scale;
     }
 
     @Override
@@ -76,17 +82,17 @@ public class Label extends Component {
         TextRenderer textRenderer = renderer.getTextRenderer();
 
         if (this.overflow == Overflow.WRAP) {
-            List<StringRenderable> lines = textRenderer.wrapLines(value, (int) this.width);
-            float lineY = renderer.snap(this.y + (this.height - (lines.size() * LINE_HEIGHT - 2)) / 2);
+            List<StringRenderable> lines = textRenderer.wrapLines(value, (int) this.width / this.scale);
+            float lineY = renderer.snap(this.y + (this.height - (lines.size() * LINE_HEIGHT - 2) * this.scale) / 2);
             for (StringRenderable line : lines) {
-                this.draw(renderer, line, this.alignedX(renderer, textRenderer.getWidth(line)), lineY);
-                lineY += LINE_HEIGHT;
+                this.draw(renderer, line, this.alignedX(renderer, textRenderer.getWidth(line) * this.scale), lineY);
+                lineY += LINE_HEIGHT * this.scale;
             }
             return;
         }
 
-        int textWidth = textRenderer.getWidth(value);
-        float textY = renderer.snap(this.y + (this.height - 8) / 2);
+        int textWidth = textRenderer.getWidth(value) * this.scale;
+        float textY = renderer.snap(this.y + (this.height - 8 * this.scale) / 2);
 
         if (textWidth <= this.width) {
             this.draw(renderer, value, this.alignedX(renderer, textWidth), textY);
@@ -95,7 +101,7 @@ public class Label extends Component {
 
         switch (this.overflow) {
             case ELLIPSIS:
-                int available = (int) this.width - textRenderer.getWidth("...");
+                int available = (int) this.width / this.scale - textRenderer.getWidth("...");
                 StringRenderable trimmed = textRenderer.trimToWidth(value, Math.max(0, available));
                 this.draw(renderer, StringRenderable.concat(trimmed, StringRenderable.plain("...")), this.x, textY);
                 break;
@@ -105,8 +111,8 @@ public class Label extends Component {
                 renderer.popClip();
                 break;
             case SCROLL:
-                double scale = renderer.getPixelScale();
-                double offset = Math.round((textWidth - this.width) * scrollProgress() * scale) / scale;
+                double pixelScale = renderer.getPixelScale();
+                double offset = Math.round((textWidth - this.width) * scrollProgress() * pixelScale) / pixelScale;
                 float slidX = (float) (this.x - offset);
                 renderer.fadeSides(this.x, this.y, this.width, this.height, this.fadeLeft, this.fadeRight,
                         alpha -> this.draw(renderer, value, slidX, textY, (float) alpha));
@@ -125,11 +131,15 @@ public class Label extends Component {
     }
 
     private void draw(UIRenderer renderer, StringRenderable value, float x, float y, float alpha) {
+        renderer.getMatrices().push();
+        renderer.getMatrices().translate(x, y, 0);
+        renderer.getMatrices().scale(this.scale, this.scale, 1);
         if (this.isActive()) {
-            renderer.text(value, x, y, Colors.withAlpha(this.style.color, alpha), Colors.withAlpha(Palette.DARK, alpha));
+            renderer.text(value, 0, 0, Colors.withAlpha(this.style.color, alpha), Colors.withAlpha(Palette.DARK, alpha));
         } else {
-            renderer.text(value, x, y, Colors.withAlpha(Palette.SMOKE, 0.45F * alpha));
+            renderer.text(value, 0, 0, Colors.withAlpha(Palette.SMOKE, 0.45F * alpha));
         }
+        renderer.getMatrices().pop();
     }
 
     private static double scrollProgress() {
