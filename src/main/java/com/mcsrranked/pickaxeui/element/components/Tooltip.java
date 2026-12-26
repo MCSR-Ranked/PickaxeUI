@@ -32,14 +32,15 @@ public class Tooltip extends Component {
         Component target = position == null || position.getTarget() == null ? hovered : position.getTarget();
         boolean inside = position != null && position.isInside();
         float targetWidth = target.getWidth() - (inside && target instanceof ScrollPanel && ((ScrollPanel) target).isScrollable() ? ScrollPanel.BAR_SPACE : 0);
-        float maxWidth = inside ? targetWidth - INSET * 2 : MAX_WIDTH + PADDING * 2;
+        boolean fullWidth = position != null && position.isFullWidth();
+        float maxWidth = inside ? targetWidth - INSET * 2 : fullWidth ? targetWidth : MAX_WIDTH + PADDING * 2;
         int textWidth = 0;
         int lineCount = 0;
         for (StringRenderable line : textRenderer.wrapLines(text, Math.max(1, (int) maxWidth - PADDING * 2))) {
             textWidth = Math.max(textWidth, textRenderer.getWidth(line));
             lineCount++;
         }
-        float boxWidth = inside && position.isFullWidth() ? maxWidth : textWidth + PADDING * 2;
+        float boxWidth = fullWidth ? maxWidth : textWidth + PADDING * 2;
         float boxHeight = lineCount * Label.LINE_HEIGHT - 2 + PADDING * 2;
         double targetX = target.toScreenX(target.getX());
         double targetY = target.toScreenY(target.getY());

@@ -35,6 +35,7 @@ public class TooltipPage extends TestPage {
         this.addButton("Above, center", "Above", TooltipPosition.outside(Edge.TOP));
         this.addButton("Above, end", "Above", TooltipPosition.outside(Edge.TOP).setAlign(TooltipPosition.Align.END));
         this.addButton("Below", "Below the button", TooltipPosition.outside(Edge.BOTTOM));
+        this.addButton("Full width", "As wide as the button, so it wraps", TooltipPosition.outside(Edge.TOP).setFullWidth(true));
         this.addButton("Left", "Left", TooltipPosition.outside(Edge.LEFT));
         this.addButton("Right", "Right", TooltipPosition.outside(Edge.RIGHT));
         this.addButton("Inside", "Inside", TooltipPosition.inside(Edge.LEFT));
