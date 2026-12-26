@@ -13,6 +13,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.StringRenderable;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
+import org.apache.commons.lang3.StringUtils;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.function.Consumer;
@@ -36,6 +37,7 @@ public class InputField extends Component {
     private Consumer<String> onSubmit = value -> {};
     private Text placeholder;
     private Icon icon;
+    private boolean masked;
     private long lastInput;
     private long rejectedAt;
 
@@ -57,6 +59,11 @@ public class InputField extends Component {
 
     public InputField setIcon(Icon icon) {
         this.icon = icon;
+        return this;
+    }
+
+    public InputField setMasked(boolean masked) {
+        this.masked = masked;
         return this;
     }
 
@@ -117,7 +124,7 @@ public class InputField extends Component {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        if (MinecraftClient.getInstance().textRenderer.getWidth(this.text) <= this.width - this.getTextInset() - PADDING) return false;
+        if (MinecraftClient.getInstance().textRenderer.getWidth(this.getShownText()) <= this.width - this.getTextInset() - PADDING) return false;
         this.scroll -= amount * 20;
         this.followCaret = false;
         return true;
@@ -253,13 +260,18 @@ public class InputField extends Component {
     private int indexAt(double mouseX) {
         TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
         double target = mouseX - (this.x + this.getTextInset()) + this.scroll;
+        String shownText = this.getShownText();
         int left = 0;
-        for (int i = 0; i < this.text.length(); i++) {
-            int right = textRenderer.getWidth(this.text.substring(0, i + 1));
+        for (int i = 0; i < shownText.length(); i++) {
+            int right = textRenderer.getWidth(shownText.substring(0, i + 1));
             if (target < (left + right) / 2.0) return i;
             left = right;
         }
-        return this.text.length();
+        return shownText.length();
+    }
+
+    private String getShownText() {
+        return this.masked ? StringUtils.repeat('*', this.text.length()) : this.text;
     }
 
     @Override
@@ -288,12 +300,13 @@ public class InputField extends Component {
 
         float innerLeft = this.x + this.getTextInset();
         float innerWidth = this.width - this.getTextInset() - PADDING;
-        int caretX = textRenderer.getWidth(this.text.substring(0, this.caret));
+        String shownText = this.getShownText();
+        int caretX = textRenderer.getWidth(shownText.substring(0, this.caret));
         if (this.followCaret) {
             if (caretX - this.scroll > innerWidth - 1) this.scroll = caretX - innerWidth + 1;
             if (caretX < this.scroll) this.scroll = caretX;
         }
-        this.scroll = Math.max(0, Math.min(this.scroll, Math.max(0, textRenderer.getWidth(this.text) - innerWidth + 1)));
+        this.scroll = Math.max(0, Math.min(this.scroll, Math.max(0, textRenderer.getWidth(shownText) - innerWidth + 1)));
         float textX = innerLeft - this.scroll;
         float textY = renderer.snap(this.y + (this.height - 8) / 2) - 1;
 
@@ -309,18 +322,19 @@ public class InputField extends Component {
 
     private void renderText(UIRenderer renderer, float textX, float textY, float alpha) {
         TextRenderer textRenderer = renderer.getTextRenderer();
+        String shownText = this.getShownText();
         if (this.isActive() && this.isFocused() && this.caret != this.anchor) {
-            float selectionStart = textX + textRenderer.getWidth(this.text.substring(0, Math.min(this.caret, this.anchor)));
-            float selectionEnd = textX + textRenderer.getWidth(this.text.substring(0, Math.max(this.caret, this.anchor)));
+            float selectionStart = textX + textRenderer.getWidth(shownText.substring(0, Math.min(this.caret, this.anchor)));
+            float selectionEnd = textX + textRenderer.getWidth(shownText.substring(0, Math.max(this.caret, this.anchor)));
             renderer.fill(selectionStart, textY - 1, selectionEnd, textY + 9, Colors.withAlpha(Palette.SHINY_GREEN, 0.35F * alpha));
         }
         if (this.text.isEmpty() && this.placeholder != null) {
             renderer.text(this.placeholder, this.x + this.getTextInset(), textY, Colors.withAlpha(Palette.SMOKE, 0.6F * alpha));
         } else if (this.isActive()) {
-            renderer.text(StringRenderable.plain(this.text), textX, textY, Colors.withAlpha(Palette.WHITE, alpha), Colors.withAlpha(Palette.DARK, alpha));
-            renderer.text(StringRenderable.plain(this.getSuggestion()), textX + textRenderer.getWidth(this.text) + 1, textY, Colors.withAlpha(Palette.SMOKE, 0.6F * alpha));
+            renderer.text(StringRenderable.plain(shownText), textX, textY, Colors.withAlpha(Palette.WHITE, alpha), Colors.withAlpha(Palette.DARK, alpha));
+            renderer.text(StringRenderable.plain(this.getSuggestion()), textX + textRenderer.getWidth(shownText) + 1, textY, Colors.withAlpha(Palette.SMOKE, 0.6F * alpha));
         } else {
-            renderer.text(StringRenderable.plain(this.text), textX, textY, Colors.withAlpha(Palette.SMOKE, 0.45F * alpha));
+            renderer.text(StringRenderable.plain(shownText), textX, textY, Colors.withAlpha(Palette.SMOKE, 0.45F * alpha));
         }
     }
 }

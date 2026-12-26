@@ -12,7 +12,7 @@ public class InputFieldPage extends TestPage {
     private static final String[] NAMES = {
             "Placeholder", "Prefilled", "Numbers only",
             "3 to 16 characters", "Long text", "Disabled",
-            "In a panel"
+            "In a panel, hidden"
     };
 
     private static final String[] NUMBER_NAMES = {"Number, 0 to 100", "Number, 10 to 50", "Time, 0:10 to 60:00", "Time, can be empty"};
@@ -50,7 +50,7 @@ public class InputFieldPage extends TestPage {
 
         this.panel = this.add(new Panel().setTitle(new LiteralText("Room")));
         this.panel.setBorder(true);
-        this.fields[6] = this.panel.add(new InputField().setPlaceholder(new LiteralText("Code")));
+        this.fields[6] = this.panel.add(new InputField().setPlaceholder(new LiteralText("Code")).setMasked(true));
 
         int[] values = {5, 25, 600, 0};
         for (int i = 0; i < NUMBER_NAMES.length; i++) {
