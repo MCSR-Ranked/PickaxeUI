@@ -28,7 +28,7 @@ public class Tooltip extends Component {
         this.text = text;
         TextRenderer textRenderer = renderer.getTextRenderer();
         Component anchor = target.getTooltipAnchor();
-        float anchorWidth = anchor == null ? 0 : anchor.getWidth() - ANCHOR_INSET * 2 - (anchor instanceof ScrollPanel ? ScrollPanel.BAR_SPACE : 0);
+        float anchorWidth = anchor == null ? 0 : anchor.getWidth() - ANCHOR_INSET * 2 - (anchor instanceof ScrollPanel && ((ScrollPanel) anchor).isScrollable() ? ScrollPanel.BAR_SPACE : 0);
         int textWidth = 0;
         int lineCount = 0;
         for (StringRenderable line : textRenderer.wrapLines(text, anchor == null ? 200 : (int) anchorWidth - PADDING * 2)) {

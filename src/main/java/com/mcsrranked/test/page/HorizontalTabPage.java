@@ -35,6 +35,9 @@ public class HorizontalTabPage extends TestPage {
         String name = "Tab " + number;
         OptionList.Category category = this.tabs.addCategory(new LiteralText(name));
         fillCategory(category, number == 1 ? 1 : 5);
+        for (int i = 6; number == 3 && i <= 9; i++) {
+            fillCategory(category, i);
+        }
         this.tabs.getTab(category).setOnOpen(() -> this.opened = name);
     }
 

@@ -114,7 +114,11 @@ public class OptionList extends ScrollPanel {
     }
 
     private void layoutRows() {
-        float rowWidth = this.getContentWidth();
+        this.layoutRows(this.width - this.getPadding() * 2);
+        if (this.isScrollable()) this.layoutRows(this.getContentWidth());
+    }
+
+    private void layoutRows(float rowWidth) {
         float rowY = 4;
         boolean showHeaders = this.shown == null || !this.search.isEmpty();
         boolean empty = true;

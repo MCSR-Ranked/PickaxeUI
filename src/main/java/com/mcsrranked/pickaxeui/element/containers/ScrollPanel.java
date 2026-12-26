@@ -79,6 +79,10 @@ public class ScrollPanel extends Panel {
         return Math.max(0, this.getContentStart() + bottom + this.getPadding() - this.height);
     }
 
+    public boolean isScrollable() {
+        return this.getMaxScroll() > 0;
+    }
+
     private float getHandleHeight(float maxScroll) {
         float view = this.getViewBottom() - this.getViewTop();
         return Math.max(Math.min(16, view), view * view / (view + maxScroll));
@@ -94,7 +98,7 @@ public class ScrollPanel extends Panel {
     }
 
     private boolean isOverBar(double mouseX, double mouseY) {
-        return mouseX >= this.x + this.width - BAR_SPACE && this.isMouseInView(mouseY) && this.getMaxScroll() > 0;
+        return mouseX >= this.x + this.width - BAR_SPACE && this.isMouseInView(mouseY) && this.isScrollable();
     }
 
     private void update(double pixelScale) {

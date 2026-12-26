@@ -302,7 +302,7 @@ public class TabPanel extends Container {
         }
 
         private void layoutColumns() {
-            float available = Math.max(0, this.width - PADDING * 2);
+            float available = this.width;
             float linksWidth = this.textWidths(this.links);
             float itemsWidth = this.textWidths(this.items);
             float tabWidth = 0;
@@ -320,14 +320,14 @@ public class TabPanel extends Container {
 
             float total = itemsWidth + linksWidth;
             float scale = total > available ? available / total : 1;
-            float start = PADDING;
+            float start = 0;
             for (Component item : this.items) {
                 if (!item.isVisible()) continue;
                 float end = start + (TabPanel.this.equalWidth && item instanceof Tab ? tabWidth : this.textWidth(item)) * scale;
                 place(item, Math.round(start), 0, Math.round(end) - Math.round(start), this.height);
                 start = end;
             }
-            start = PADDING + available - linksWidth * scale;
+            start = available - linksWidth * scale;
             for (Tab link : this.links) {
                 if (!link.isVisible()) continue;
                 float end = start + this.textWidth(link) * scale;

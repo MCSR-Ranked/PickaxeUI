@@ -207,7 +207,11 @@ public class ItemList<T> extends ScrollPanel {
     }
 
     private void layoutRows() {
-        float rowWidth = this.getContentWidth();
+        this.layoutRows(this.width - this.getPadding() * 2);
+        if (this.isScrollable()) this.layoutRows(this.getContentWidth());
+    }
+
+    private void layoutRows(float rowWidth) {
         float rowY = 0;
         for (Entry entry : this.entries) {
             if (!entry.isVisible()) continue;
