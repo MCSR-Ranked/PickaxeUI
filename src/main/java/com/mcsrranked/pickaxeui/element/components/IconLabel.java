@@ -10,6 +10,7 @@ public class IconLabel extends Component {
 
     private Icon icon;
     private int color = Palette.WHITE;
+    private Runnable onPress;
 
     public IconLabel(Icon icon) {
         this.icon = icon;
@@ -23,6 +24,19 @@ public class IconLabel extends Component {
     public IconLabel setColor(int color) {
         this.color = color;
         return this;
+    }
+
+    public IconLabel setOnPress(Runnable onPress) {
+        this.onPress = onPress;
+        return this;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0 || this.onPress == null) return false;
+        playClickSound();
+        this.onPress.run();
+        return true;
     }
 
     @Override

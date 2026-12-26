@@ -9,9 +9,6 @@ import com.mcsrranked.pickaxeui.render.Colors;
 import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.pickaxeui.render.Palette;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
@@ -41,6 +38,8 @@ public class ItemList<T> extends ScrollPanel {
     private Consumer<T> onSelect;
     private Consumer<T> onOpen;
     private Consumer<T> onPress;
+    private boolean outlined;
+    private Predicate<T> marked = item -> false;
     private Entry selected;
     private long clickedAt;
     private boolean loading;
@@ -76,6 +75,16 @@ public class ItemList<T> extends ScrollPanel {
 
     public ItemList<T> setOnPress(Consumer<T> onPress) {
         this.onPress = onPress;
+        return this;
+    }
+
+    public ItemList<T> setOutlined(boolean outlined) {
+        this.outlined = outlined;
+        return this;
+    }
+
+    public ItemList<T> setMarked(Predicate<T> marked) {
+        this.marked = marked;
         return this;
     }
 
@@ -332,7 +341,7 @@ public class ItemList<T> extends ScrollPanel {
         @Override
         public void updateHover(Component hovered) {
             super.updateHover(hovered);
-            this.highlight.animateTo(this.isClickable() && this.isActive() && this.isSelfOrParentOf(hovered) ? 1 : 0, 50);
+            this.highlight.animateTo((this.isClickable() || ItemList.this.outlined) && this.isActive() && this.isSelfOrParentOf(hovered) ? 1 : 0, 50);
         }
 
         @Override
@@ -343,7 +352,7 @@ public class ItemList<T> extends ScrollPanel {
             boolean wasSelected = list.selected == this;
             boolean opens = wasSelected && list.onOpen != null && now - list.clickedAt <= 500;
             if (!wasSelected || opens || list.onPress != null) {
-                MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                playClickSound();
             }
 
             if (list.isSelectable() && !wasSelected) list.select(this);
@@ -355,20 +364,25 @@ public class ItemList<T> extends ScrollPanel {
 
         @Override
         protected void renderSelf(UIRenderer renderer, int mouseX, int mouseY, float delta) {
-            float left = this.x;
-            float right = this.x + this.width;
-            float bottom = this.y + this.height;
+            boolean outlined = ItemList.this.outlined;
+            int inset = outlined ? 1 : 0;
+            float left = this.x + inset * 2;
+            float top = this.y + inset;
+            float right = this.x + this.width - inset * 2;
+            float bottom = this.y + this.height - inset;
             float hover = this.highlight.get();
-            boolean selected = ItemList.this.selected == this;
+            boolean selected = ItemList.this.selected == this || ItemList.this.marked.test(this.item);
             if (selected) {
-                renderer.fill(left, this.y, right, bottom, Colors.withAlpha(Palette.WHITE, 0.27F));
-                renderer.fill(left, this.y, left + BAR_SIZE, bottom, Palette.SHINY_GREEN);
+                renderer.fill(left, top, right, bottom, Colors.withAlpha(Palette.WHITE, 0.27F));
+                renderer.fill(left, top, left + BAR_SIZE, bottom, Palette.SHINY_GREEN);
                 left += BAR_SIZE;
+            } else if (outlined) {
+                renderer.fill(left, top, right, bottom, Colors.withAlpha(Palette.WHITE, 0.1F * hover));
             }
-            float rest = selected ? 0.15F : 0;
+            float rest = selected || outlined ? 0.15F : 0;
             float outline = rest + (1 - rest) * hover;
             if (outline > 0) {
-                renderer.outline(left, this.y, right, bottom)
+                renderer.outline(left, top, right, bottom)
                         .gradient(Colors.withAlpha(Palette.WHITE, outline), Colors.withAlpha(Palette.SMOKE, outline))
                         .open(selected ? Edge.LEFT : null)
                         .fadeInto(Palette.SHINY_GREEN, 4)

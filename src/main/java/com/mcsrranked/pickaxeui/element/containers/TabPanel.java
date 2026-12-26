@@ -10,9 +10,6 @@ import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.pickaxeui.render.Icon;
 import com.mcsrranked.pickaxeui.render.Palette;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 
@@ -424,7 +421,7 @@ public class TabPanel extends Container {
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             if (button != 0 || this.isSelected()) return false;
-            MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            playClickSound();
             if (this.page == null) {
                 this.onOpen.run();
             } else {

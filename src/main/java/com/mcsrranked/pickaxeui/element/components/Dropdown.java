@@ -8,9 +8,6 @@ import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.pickaxeui.render.Palette;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
 import com.mcsrranked.pickaxeui.theme.Theme;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 
@@ -139,7 +136,7 @@ public class Dropdown<T> extends Button {
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             if (button != 0) return false;
-            MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            playClickSound();
             Dropdown.this.onSelect.accept(this.option);
             PickaxeUIScreen screen = PickaxeUIScreen.current();
             if (screen != null) screen.closePopup(Dropdown.this.list);

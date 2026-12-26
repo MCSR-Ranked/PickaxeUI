@@ -3,6 +3,9 @@ package com.mcsrranked.pickaxeui.element;
 import com.mcsrranked.pickaxeui.render.AnimatedValue;
 import com.mcsrranked.pickaxeui.render.Edge;
 import com.mcsrranked.pickaxeui.render.UIRenderer;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 
 import java.util.List;
@@ -153,6 +156,10 @@ public abstract class Component {
 
     public double toScreenY(double localY) {
         return this.parent == null ? localY : this.parent.toScreenY(localY + this.parent.getContentY());
+    }
+
+    protected static void playClickSound() {
+        MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
     public boolean contains(double mouseX, double mouseY) {
