@@ -20,6 +20,7 @@ public class OptionTabs extends TabPanel {
 
     public OptionTabs(Edge edge) {
         super(edge);
+        this.list.setBorder(true);
         this.allTab = this.addTab(new TranslatableText("gui.all"), new View(null)).setVisible(false);
     }
 

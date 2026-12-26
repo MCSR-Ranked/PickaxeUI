@@ -30,6 +30,7 @@ public class UIRenderer {
     private final TextRenderer textRenderer;
     private final double pixelScale;
     private final Deque<int[]> clips = new ArrayDeque<>();
+    private float alpha = 1;
 
     public UIRenderer(MatrixStack matrices, TextRenderer textRenderer, double pixelScale) {
         this.matrices = matrices;
@@ -47,6 +48,14 @@ public class UIRenderer {
 
     public double getPixelScale() {
         return this.pixelScale;
+    }
+
+    public float getAlpha() {
+        return this.alpha;
+    }
+
+    public void setAlpha(float alpha) {
+        this.alpha = alpha;
     }
 
     public float snap(double value) {
@@ -150,6 +159,7 @@ public class UIRenderer {
     }
 
     public void text(StringRenderable text, float x, float y, int color) {
+        color = Colors.withAlpha(color, this.alpha);
         if ((color >>> 24) < 4) return;
         this.textRenderer.draw(this.matrices, text, x, y, color);
     }
@@ -178,10 +188,10 @@ public class UIRenderer {
         RenderSystem.defaultBlendFunc();
         RenderSystem.shadeModel(GL11.GL_SMOOTH);
         buffer.begin(GL11.GL_QUADS, VertexFormats.POSITION_COLOR);
-        vertex(buffer, model, x1, y2, bottomLeft);
-        vertex(buffer, model, x2, y2, bottomRight);
-        vertex(buffer, model, x2, y1, topRight);
-        vertex(buffer, model, x1, y1, topLeft);
+        vertex(buffer, model, x1, y2, Colors.withAlpha(bottomLeft, this.alpha));
+        vertex(buffer, model, x2, y2, Colors.withAlpha(bottomRight, this.alpha));
+        vertex(buffer, model, x2, y1, Colors.withAlpha(topRight, this.alpha));
+        vertex(buffer, model, x1, y1, Colors.withAlpha(topLeft, this.alpha));
         buffer.end();
         BufferRenderer.draw(buffer);
         RenderSystem.shadeModel(GL11.GL_FLAT);
@@ -190,6 +200,7 @@ public class UIRenderer {
     }
 
     public void texture(Identifier texture, float x1, float y1, float x2, float y2, float u1, float v1, float u2, float v2, int color) {
+        color = Colors.withAlpha(color, this.alpha);
         Matrix4f model = this.matrices.peek().getModel();
         BufferBuilder buffer = Tessellator.getInstance().getBuffer();
         MinecraftClient.getInstance().getTextureManager().bindTexture(texture);

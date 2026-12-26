@@ -151,14 +151,15 @@ public class Dropdown<T> extends Button {
             boolean selected = Objects.equals(this.option, Dropdown.this.value.get());
             float right = this.x + this.width;
             float bottom = this.y + this.height;
-            if (selected) renderer.fill(this.x, this.y, this.x + 2, bottom, Palette.SHINY_GREEN);
+            int bar = Theme.getCurrent().getBarColor(this, Palette.SHINY_GREEN);
+            if (selected) renderer.fill(this.x, this.y, this.x + 2, bottom, bar);
 
             float hover = this.getHoverProgress();
             if (hover > 0 || selected) {
                 renderer.outline(this.x + (selected ? 2 : 0), this.y, right, bottom)
                         .gradient(Colors.withAlpha(Palette.WHITE, hover), Colors.withAlpha(Palette.SMOKE, hover))
                         .open(selected ? Edge.LEFT : null)
-                        .fadeInto(Palette.SHINY_GREEN, 4)
+                        .fadeInto(bar, 4)
                         .draw();
             }
 

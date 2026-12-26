@@ -41,9 +41,18 @@ public class WinterTheme extends Theme {
 
     @Override
     public void renderBar(UIRenderer renderer, Component component, Edge bar) {
-        if (component.getWidth() < 16 || !this.isShowing()) return;
+        if (!this.hasSnow(component)) return;
         if (!(component instanceof Slider)) this.renderSnow(renderer, component, bar);
         this.renderFlakes(renderer, component);
+    }
+
+    @Override
+    public int getBarColor(Component component, int color) {
+        return this.hasSnow(component) ? color | 0xFFFFFF : color;
+    }
+
+    private boolean hasSnow(Component component) {
+        return component.getWidth() >= 16 && this.isShowing();
     }
 
     @Override
@@ -58,11 +67,11 @@ public class WinterTheme extends Theme {
 
     private void renderSnow(UIRenderer renderer, Component component, Edge bar) {
         this.getSnow(component).renderSnow(renderer.getMatrices().peek().getModel(), component.getX(), component.getY(), (int) component.getWidth(), (int) component.getHeight(),
-                (float) (1 / renderer.getPixelScale()), bar, 1, component.isActive());
+                (float) (1 / renderer.getPixelScale()), bar, renderer.getAlpha(), component.isActive());
     }
 
     private void renderFlakes(UIRenderer renderer, Component component) {
-        this.getSnow(component).renderFlakes(renderer.getMatrices().peek().getModel(), component.getX(), component.getY(), (int) component.getWidth(), (int) component.getHeight(), 1, component.isActive(), component.isHovered());
+        this.getSnow(component).renderFlakes(renderer.getMatrices().peek().getModel(), component.getX(), component.getY(), (int) component.getWidth(), (int) component.getHeight(), renderer.getAlpha(), component.isActive(), component.isHovered());
     }
 
     private WinterButtonSnow getSnow(Component component) {

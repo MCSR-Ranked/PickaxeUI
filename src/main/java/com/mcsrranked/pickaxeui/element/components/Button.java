@@ -130,6 +130,7 @@ public class Button extends Component {
             if (!this.isActive()) bar = Colors.withAlpha(bar, 0.5F);
         }
 
+        bar = Theme.getCurrent().getBarColor(this, bar);
         this.renderFill(renderer);
         this.renderOutline(renderer, this.getOutlineAlpha(), bar, bar);
         float right = this.x + this.width;

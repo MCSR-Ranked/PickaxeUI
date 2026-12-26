@@ -169,7 +169,7 @@ public class Slider extends Button {
     public void render(UIRenderer renderer, int mouseX, int mouseY, float delta) {
         boolean active = this.isActive();
         float progress = (float) this.getProgress();
-        int filled = active ? Palette.SHINY_GREEN : Colors.withAlpha(Palette.SHINY_GREEN, 0.5F);
+        int filled = Theme.getCurrent().getBarColor(this, active ? Palette.SHINY_GREEN : Colors.withAlpha(Palette.SHINY_GREEN, 0.5F));
         int empty = Colors.withAlpha(Palette.SMOKE, active ? 0.5F : 0.25F);
 
         this.renderFill(renderer);

@@ -352,6 +352,7 @@ public class TabPanel extends Container {
         protected void renderSelf(UIRenderer renderer, int mouseX, int mouseY, float delta) {
             this.layoutItems();
             renderer.fill(this.x, this.y, this.x + this.width, this.y + this.height, Colors.withAlpha(Palette.REFRESH_BLACK, 0.5F));
+            renderer.outline(this.x, this.y, this.x + this.width, this.y + this.height).color(Colors.withAlpha(Palette.SMOKE, 0.15F)).draw();
         }
     }
 

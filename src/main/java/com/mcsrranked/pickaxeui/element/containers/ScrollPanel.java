@@ -11,11 +11,14 @@ public class ScrollPanel extends Panel {
 
     public static final int BAR_SPACE = 6;
     private static final int GLIDE_MS = 80;
+    private static final int FADE = 10;
 
     private final AnimatedValue scroll = new AnimatedValue(0);
     private final AnimatedValue barHover = new AnimatedValue(0);
     private float target;
     private float offset;
+    private float drawnTop;
+    private float drawnBottom;
     private Component centered;
     private boolean dragging;
     private double grab;
@@ -117,7 +120,7 @@ public class ScrollPanel extends Panel {
     @Override
     protected boolean isInView(Component child) {
         float top = this.getContentStart() + child.getY() - this.offset;
-        return top + child.getHeight() > this.getViewTop() && top < this.getViewBottom();
+        return top + child.getHeight() > this.drawnTop && top < this.drawnBottom;
     }
 
     @Override
@@ -174,15 +177,34 @@ public class ScrollPanel extends Panel {
         super.render(renderer, mouseX, mouseY, delta);
     }
 
+    private void renderRows(UIRenderer renderer, int mouseX, int mouseY, float delta, float top, float bottom, float alpha) {
+        float outerAlpha = renderer.getAlpha();
+        this.drawnTop = top;
+        this.drawnBottom = bottom;
+        renderer.pushClip(this.x + this.getInset(), this.y + top, this.width - this.getInset() * 2, bottom - top);
+        renderer.setAlpha(outerAlpha * alpha);
+        super.renderChildren(renderer, mouseX, mouseY, delta);
+        renderer.setAlpha(outerAlpha);
+        renderer.popClip();
+    }
+
     @Override
     protected void renderChildren(UIRenderer renderer, int mouseX, int mouseY, float delta) {
         float top = this.y + this.getViewTop();
         float bottom = this.y + this.getViewBottom();
-        renderer.pushClip(this.x + this.getInset(), top, this.width - this.getInset() * 2, bottom - top);
-        super.renderChildren(renderer, mouseX, mouseY, delta);
-        renderer.popClip();
-
         float maxScroll = this.getMaxScroll();
+        float above = Math.min(1, this.offset / FADE);
+        float below = Math.min(1, (maxScroll - this.offset) / FADE);
+        this.renderRows(renderer, mouseX, mouseY, delta, this.getViewTop() + (above > 0 ? FADE : 0), this.getViewBottom() - (below > 0 ? FADE : 0), 1);
+        for (int i = 0; i < FADE; i++) {
+            float progress = (i + 1) / (FADE + 1F);
+            float hidden = 1 - progress * progress;
+            float stripTop = this.getViewTop() + i;
+            float stripBottom = this.getViewBottom() - i;
+            if (above > 0) this.renderRows(renderer, mouseX, mouseY, delta, stripTop, stripTop + 1, 1 - above * hidden);
+            if (below > 0) this.renderRows(renderer, mouseX, mouseY, delta, stripBottom - 1, stripBottom, 1 - below * hidden);
+        }
+
         if (maxScroll <= 0) return;
         this.barHover.animateTo(this.dragging || this.isHovered() && this.isOverBar(mouseX, mouseY) ? 1 : 0, 50);
         float barX = this.x + this.width - 4;

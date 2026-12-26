@@ -25,6 +25,10 @@ public class Theme {
     public void renderBar(UIRenderer renderer, Component component, Edge bar) {
     }
 
+    public int getBarColor(Component component, int color) {
+        return color;
+    }
+
     public void renderOption(UIRenderer renderer, Component option, boolean selected) {
     }
 
