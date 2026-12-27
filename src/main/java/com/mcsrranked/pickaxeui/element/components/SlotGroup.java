@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class SlotGroup<T> {
@@ -16,6 +17,7 @@ public class SlotGroup<T> {
     private Function<T, Text> tooltip = item -> null;
     private BiPredicate<Slot<T>, Slot<T>> canSwap = (from, to) -> true;
     private BiConsumer<Slot<T>, Slot<T>> onSwap = (from, to) -> {};
+    private Consumer<T> onPress;
     private boolean draggable = true;
     private Slot<T> dragged;
     private Slot<T> target;
@@ -39,6 +41,11 @@ public class SlotGroup<T> {
         return this;
     }
 
+    public SlotGroup<T> setOnPress(Consumer<T> onPress) {
+        this.onPress = onPress;
+        return this;
+    }
+
     public SlotGroup<T> setDraggable(boolean draggable) {
         this.draggable = draggable;
         return this;
@@ -59,7 +66,15 @@ public class SlotGroup<T> {
     }
 
     boolean isDraggable() {
-        return this.draggable;
+        return this.draggable && this.onPress == null;
+    }
+
+    boolean isPressable() {
+        return this.onPress != null;
+    }
+
+    void press(T item) {
+        this.onPress.accept(item);
     }
 
     boolean isTarget(Slot<T> slot) {

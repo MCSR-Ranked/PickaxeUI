@@ -53,7 +53,13 @@ public class Slot<T> extends Component {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0 || this.item == null || !this.group.isDraggable()) return false;
+        if (button != 0 || this.item == null) return false;
+        if (this.group.isPressable()) {
+            playClickSound();
+            this.group.press(this.item);
+            return true;
+        }
+        if (!this.group.isDraggable()) return false;
         this.held = null;
         this.grabX = mouseX - this.x;
         this.grabY = mouseY - this.y;
@@ -63,7 +69,7 @@ public class Slot<T> extends Component {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         PickaxeUIScreen screen = PickaxeUIScreen.current();
-        if (screen == null || this.item == null) return false;
+        if (screen == null || this.item == null || !this.group.isDraggable()) return false;
         if (this.held == null) {
             this.held = new IconLabel(this.group.getIcon(this.item));
             screen.openPopup(this.held);
@@ -92,7 +98,7 @@ public class Slot<T> extends Component {
     @Override
     public void render(UIRenderer renderer, int mouseX, int mouseY, float delta) {
         boolean target = this.group.isTarget(this);
-        float hover = target ? 1 : this.item != null && this.group.isDraggable() ? this.getHoverProgress() : 0;
+        float hover = target ? 1 : this.item != null && (this.group.isDraggable() || this.group.isPressable()) ? this.getHoverProgress() : 0;
         float rest = this.outlined ? 0.15F : 0;
         float outline = rest + (1 - rest) * hover;
         if (outline > 0) renderer.outline(this.x, this.y, this.x + this.width, this.y + this.height).color(Colors.withAlpha(Palette.WHITE, outline)).draw();
