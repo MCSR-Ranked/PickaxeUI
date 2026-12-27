@@ -35,6 +35,7 @@ public class InputField extends Component {
     private Predicate<String> validator = value -> true;
     private Consumer<String> onChange = value -> {};
     private Consumer<String> onSubmit = value -> {};
+    private TextOverlay textOverlay;
     private Text placeholder;
     private Icon icon;
     private boolean masked;
@@ -50,6 +51,20 @@ public class InputField extends Component {
 
     public String getText() {
         return this.text;
+    }
+
+    public InputField setCaret(int caret) {
+        this.moveTo(caret, false);
+        return this;
+    }
+
+    public int getCaret() {
+        return this.caret;
+    }
+
+    public InputField setTextOverlay(TextOverlay textOverlay) {
+        this.textOverlay = textOverlay;
+        return this;
     }
 
     public InputField setPlaceholder(Text placeholder) {
@@ -333,8 +348,19 @@ public class InputField extends Component {
         } else if (this.isActive()) {
             renderer.text(StringRenderable.plain(shownText), textX, textY, Colors.withAlpha(Palette.WHITE, alpha), Colors.withAlpha(Palette.DARK, alpha));
             renderer.text(StringRenderable.plain(this.getSuggestion()), textX + textRenderer.getWidth(shownText) + 1, textY, Colors.withAlpha(Palette.SMOKE, 0.6F * alpha));
+            if (this.textOverlay != null) {
+                float previousAlpha = renderer.getAlpha();
+                renderer.setAlpha(previousAlpha * alpha);
+                this.textOverlay.draw(renderer, shownText, textX, textY);
+                renderer.setAlpha(previousAlpha);
+            }
         } else {
             renderer.text(StringRenderable.plain(shownText), textX, textY, Colors.withAlpha(Palette.SMOKE, 0.45F * alpha));
         }
+    }
+
+    public interface TextOverlay {
+
+        void draw(UIRenderer renderer, String text, float x, float y);
     }
 }

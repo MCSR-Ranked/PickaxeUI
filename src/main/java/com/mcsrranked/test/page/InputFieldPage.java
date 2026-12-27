@@ -5,6 +5,7 @@ import com.mcsrranked.pickaxeui.element.components.Label;
 import com.mcsrranked.pickaxeui.element.components.NumberField;
 import com.mcsrranked.pickaxeui.element.components.TimeField;
 import com.mcsrranked.pickaxeui.element.containers.Panel;
+import com.mcsrranked.pickaxeui.render.UIRenderer;
 import net.minecraft.text.LiteralText;
 
 public class InputFieldPage extends TestPage {
@@ -12,7 +13,7 @@ public class InputFieldPage extends TestPage {
     private static final String[] NAMES = {
             "Placeholder", "Prefilled", "Numbers only",
             "3 to 16 characters", "Long text", "Disabled",
-            "In a panel, hidden"
+            "In a panel, hidden", "Highlight text"
     };
 
     private static final String[] NUMBER_NAMES = {"Number, 0 to 100", "Number, 10 to 50", "Time, 0:10 to 60:00", "Time, can be empty"};
@@ -52,6 +53,8 @@ public class InputFieldPage extends TestPage {
         this.panel.setBorder(true);
         this.fields[6] = this.panel.add(new InputField().setPlaceholder(new LiteralText("Code")).setMasked(true));
 
+        this.fields[7] = this.add(new InputField().setText("gg @steve").setTextOverlay(InputFieldPage::highlightMentions));
+
         int[] values = {5, 25, 600, 0};
         for (int i = 0; i < NUMBER_NAMES.length; i++) {
             int index = i;
@@ -65,6 +68,13 @@ public class InputFieldPage extends TestPage {
         this.numberFields[3].setPlaceholder(new LiteralText("No limit"));
     }
 
+    private static void highlightMentions(UIRenderer renderer, String text, float x, float y) {
+        for (int start = text.indexOf("@steve"); start >= 0; start = text.indexOf("@steve", start + 1)) {
+            float left = x + renderer.getTextRenderer().getWidth(text.substring(0, start));
+            renderer.fill(left - 1, y - 1, left + renderer.getTextRenderer().getWidth("@steve"), y + 9, 0x5A5A8CFF);
+        }
+    }
+
     @Override
     public void layout(int x, int y, int width, int height) {
         for (int i = 0; i < 6; i++) {
@@ -76,6 +86,8 @@ public class InputFieldPage extends TestPage {
         this.labels[6].setBounds(x, y + 100, 100, 10);
         this.panel.setBounds(x, y + 112, 112, 46);
         this.fields[6].setBounds(0, 0, 100, 20);
+        this.labels[7].setBounds(x + 120, y + 100, 150, 10);
+        this.fields[7].setBounds(x + 120, y + 112, 150, 20);
         for (int i = 0; i < NUMBER_NAMES.length; i++) {
             int cellX = x + i * 116;
             this.numberLabels[i].setBounds(cellX, y + 174, 108, 10);

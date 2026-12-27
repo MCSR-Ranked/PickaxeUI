@@ -40,6 +40,7 @@ public abstract class PickaxeUIScreen extends Screen {
     private double lastMouseX;
     private double lastMouseY;
     private Component focused;
+    private Component defaultFocus;
     private final Set<Integer> heldKeys = new HashSet<>();
     private boolean built;
     private int uiScale = 1;
@@ -86,6 +87,10 @@ public abstract class PickaxeUIScreen extends Screen {
         if (this.focused != null) this.focused.setFocused(false);
         this.focused = component;
         if (component != null) component.setFocused(true);
+    }
+
+    public void setDefaultFocus(Component component) {
+        this.defaultFocus = component;
     }
 
     @Override
@@ -236,16 +241,21 @@ public abstract class PickaxeUIScreen extends Screen {
             this.closePopups();
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_TAB) {
-            this.cycleFocus(!Screen.hasShiftDown());
-            return true;
-        }
         if (this.focused != null) {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE && this.focused.releasesFocusOnEscape()) {
                 this.focus(null);
                 return true;
             }
             if (this.focused.keyPressed(keyCode, scanCode, modifiers)) return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_TAB) {
+            this.cycleFocus(!Screen.hasShiftDown());
+            return true;
+        }
+        boolean enter = keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER;
+        if (enter && this.focused == null && this.defaultFocus != null && this.defaultFocus.isShowing() && this.defaultFocus.isActive()) {
+            this.focus(this.defaultFocus);
+            return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
