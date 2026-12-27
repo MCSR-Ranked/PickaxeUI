@@ -134,7 +134,8 @@ public class LineChart<T> extends Component {
             double line = this.low + i * step;
             float lineY = renderer.snap(this.getValueY(line));
             if (this.zones.stream().anyMatch(zone -> this.isShown(zone) && Math.abs(this.getValueY(zone.from) - lineY) < LABEL_HEIGHT)) continue;
-            this.renderLine(renderer, line, lineY, Palette.SMOKE, 0.2F);
+            int labelColor = this.zones.stream().filter(zone -> line >= zone.from && line < zone.to).mapToInt(zone -> zone.color).findFirst().orElse(Palette.SMOKE);
+            this.renderLine(renderer, line, lineY, labelColor, Colors.withAlpha(Palette.SMOKE, 0.2F));
         }
         this.renderPoints(renderer, mouseX);
     }
@@ -149,15 +150,15 @@ public class LineChart<T> extends Component {
             float lineY = renderer.snap(this.getValueY(zone.from));
             if (!this.isShown(zone) || Math.abs(previousY - lineY) < LABEL_HEIGHT) continue;
             previousY = lineY;
-            this.renderLine(renderer, zone.from, lineY, zone.color, 0.8F);
+            this.renderLine(renderer, zone.from, lineY, zone.color, Colors.withAlpha(zone.color, 0.8F));
             if (zone.icon != null) zone.icon.draw(renderer, this.x, renderer.snap(lineY - zone.icon.getHeight() / 2), Palette.WHITE);
         }
     }
 
-    private void renderLine(UIRenderer renderer, double value, float lineY, int color, float alpha) {
+    private void renderLine(UIRenderer renderer, double value, float lineY, int labelColor, int lineColor) {
         String label = format(value);
-        renderer.text(new LiteralText(label), this.left - LABEL_GAP - renderer.getTextRenderer().getWidth(label), lineY - 4, color, Palette.DARK);
-        renderer.fill(this.left, lineY, this.right, lineY + (float) (1 / renderer.getPixelScale()), Colors.withAlpha(color, alpha));
+        renderer.text(new LiteralText(label), this.left - LABEL_GAP - renderer.getTextRenderer().getWidth(label), lineY - 4, labelColor, Palette.DARK);
+        renderer.fill(this.left, lineY, this.right, lineY + (float) (1 / renderer.getPixelScale()), lineColor);
     }
 
     private void renderPoints(UIRenderer renderer, int mouseX) {
