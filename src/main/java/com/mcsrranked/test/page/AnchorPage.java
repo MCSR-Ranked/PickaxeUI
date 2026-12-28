@@ -1,9 +1,8 @@
 package com.mcsrranked.test.page;
 
-import com.mcsrranked.pickaxeui.element.components.Button;
-import com.mcsrranked.pickaxeui.element.components.Label;
-import com.mcsrranked.pickaxeui.element.components.MoveFrame;
+import com.mcsrranked.pickaxeui.element.components.*;
 import com.mcsrranked.pickaxeui.render.Edge;
+import com.mcsrranked.pickaxeui.render.UIRenderer;
 import net.minecraft.text.LiteralText;
 
 public class AnchorPage extends TestPage {
@@ -16,6 +15,7 @@ public class AnchorPage extends TestPage {
     private final Button[][] buttons = new Button[Edge.values().length][STATES.length];
     private Label frameLabel;
     private MoveFrame frame;
+    private GameHudPreview hud;
     private float frameX = 60;
     private float frameY = 180;
     private double frameScale = 1;
@@ -42,6 +42,7 @@ public class AnchorPage extends TestPage {
             this.buttons[row][3] = this.add(new Button(new LiteralText(LABELS[row])).setAnchor(edge));
             this.buttons[row][3].setActive(false);
         }
+        this.hud = this.add(new GameHudPreview(new LiteralText("<Player> hello"), new LiteralText("<Player 2> hi")));
         this.frameLabel = this.add(new Label(new LiteralText("Drag me")).setAlign(Label.Align.CENTER));
         this.frame = this.add(new MoveFrame().setMargin(10).setOnGrab(() -> this.grabbedScale = this.frameScale)
                 .setOnMove((x, y) -> {
@@ -53,6 +54,11 @@ public class AnchorPage extends TestPage {
                     this.frameScale = Math.max(0.5, Math.min(3, this.grabbedScale * factor));
                     this.placeFrame();
                 }));
+    }
+
+    @Override
+    protected void renderSelf(UIRenderer renderer, int mouseX, int mouseY, float delta) {
+        this.hud.setVisible(this.frame.isGrabbed());
     }
 
     private void placeFrame() {
@@ -75,6 +81,7 @@ public class AnchorPage extends TestPage {
                 this.buttons[row][state].setBounds(columnX + state * 90, rowY, 76, 20);
             }
         }
+        this.hud.setBounds(0, 0, this.width, this.height);
         this.placeFrame();
     }
 }
