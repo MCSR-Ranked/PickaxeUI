@@ -2,6 +2,7 @@ package com.mcsrranked.test.page;
 
 import com.mcsrranked.pickaxeui.element.components.Button;
 import com.mcsrranked.pickaxeui.element.components.Label;
+import com.mcsrranked.pickaxeui.element.components.MoveFrame;
 import com.mcsrranked.pickaxeui.render.Edge;
 import net.minecraft.text.LiteralText;
 
@@ -13,6 +14,12 @@ public class AnchorPage extends TestPage {
     private final Label[] stateLabels = new Label[STATES.length];
     private final Label[] edgeLabels = new Label[Edge.values().length];
     private final Button[][] buttons = new Button[Edge.values().length][STATES.length];
+    private Label frameLabel;
+    private MoveFrame frame;
+    private float frameX = 60;
+    private float frameY = 180;
+    private double frameScale = 1;
+    private double grabbedScale;
 
     public AnchorPage() {
         super("Anchors");
@@ -35,6 +42,24 @@ public class AnchorPage extends TestPage {
             this.buttons[row][3] = this.add(new Button(new LiteralText(LABELS[row])).setAnchor(edge));
             this.buttons[row][3].setActive(false);
         }
+        this.frameLabel = this.add(new Label(new LiteralText("Drag me")).setAlign(Label.Align.CENTER));
+        this.frame = this.add(new MoveFrame().setMargin(10).setOnGrab(() -> this.grabbedScale = this.frameScale)
+                .setOnMove((x, y) -> {
+                    this.frameX = x;
+                    this.frameY = y;
+                    this.placeFrame();
+                })
+                .setOnResize(factor -> {
+                    this.frameScale = Math.max(0.5, Math.min(3, this.grabbedScale * factor));
+                    this.placeFrame();
+                }));
+    }
+
+    private void placeFrame() {
+        float frameWidth = (float) (80 * this.frameScale);
+        float frameHeight = (float) (30 * this.frameScale);
+        this.frameLabel.setBounds(this.frameX, this.frameY, frameWidth, frameHeight);
+        this.frame.setBounds(this.frameX, this.frameY, frameWidth, frameHeight);
     }
 
     @Override
@@ -50,5 +75,6 @@ public class AnchorPage extends TestPage {
                 this.buttons[row][state].setBounds(columnX + state * 90, rowY, 76, 20);
             }
         }
+        this.placeFrame();
     }
 }
