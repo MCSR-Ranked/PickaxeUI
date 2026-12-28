@@ -5,7 +5,10 @@ import com.mcsrranked.pickaxeui.element.components.Label;
 import com.mcsrranked.pickaxeui.element.components.LineChart;
 import com.mcsrranked.pickaxeui.element.components.Slot;
 import com.mcsrranked.pickaxeui.element.components.SlotGroup;
+import com.mcsrranked.pickaxeui.element.containers.DragGroup;
+import com.mcsrranked.pickaxeui.element.containers.DropArea;
 import com.mcsrranked.pickaxeui.element.containers.Grid;
+import com.mcsrranked.pickaxeui.element.containers.ItemList;
 import com.mcsrranked.pickaxeui.element.containers.Panel;
 import com.mcsrranked.pickaxeui.element.containers.Row;
 import com.mcsrranked.pickaxeui.element.containers.ScrollPanel;
@@ -35,11 +38,13 @@ public class ChartPage extends TestPage {
     private Grid placedGrid;
     private ScrollPanel scroll;
     private Grid grid;
+    private final List<ItemList<Integer>> teams = new ArrayList<>();
+    private final List<DropArea<Integer>> teamAreas = new ArrayList<>();
     private Label pressed;
     private String pressedText = "Nothing clicked";
 
     public ChartPage() {
-        super("Charts and slots");
+        super("Charts and dragging");
     }
 
     @Override
@@ -75,6 +80,28 @@ public class ChartPage extends TestPage {
         this.scroll.setBorder(true);
         this.grid = this.scroll.add(new Grid(24, 24));
         for (int i = 2; i < 60; i++) this.grid.add(slots.createSlot(i));
+
+        DragGroup<Integer> players = new DragGroup<Integer>(ChartPage::getPlayerName)
+                .setIcon(number -> Icon.playerHead(DefaultSkinHelper::getTexture))
+                .setCanDrag(number -> number != 3);
+        for (int i = 0; i < 3; i++) this.addTeam(players, i);
+        for (int i = 1; i <= 20; i++) this.teams.get(0).addItem(i);
+    }
+
+    private static LiteralText getPlayerName(int number) {
+        return new LiteralText("Player " + number + (number == 3 ? " (locked)" : ""));
+    }
+
+    private void addTeam(DragGroup<Integer> players, int index) {
+        ItemList<Integer> team = new ItemList<>(number -> new Label(getPlayerName(number)));
+        team.setRowHeight(16).setDragGroup(players).setEmptyText(() -> new LiteralText("Empty")).setTitle(new LiteralText("Team " + (index + 1))).setBorder(true);
+        DropArea<Integer> area = this.add(new DropArea<>(players, moved -> {
+            this.teams.forEach(other -> moved.forEach(other::removeItem));
+            moved.forEach(team::addItem);
+        }));
+        area.add(team);
+        this.teams.add(team);
+        this.teamAreas.add(area);
     }
 
     private void showLast(int amount) {
@@ -94,5 +121,10 @@ public class ChartPage extends TestPage {
         this.scroll.setBounds(x, y + 188, 310, height - 188);
         float gridWidth = this.scroll.getContentWidth();
         this.grid.setBounds(0, 0, gridWidth, this.grid.getContentHeight(gridWidth));
+        float teamHeight = (height - 12) / 3F;
+        for (int i = 0; i < this.teams.size(); i++) {
+            this.teamAreas.get(i).setBounds(x + 318, y + i * (teamHeight + 6), 122, teamHeight);
+            this.teams.get(i).setBounds(0, 0, 122, teamHeight);
+        }
     }
 }

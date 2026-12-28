@@ -41,6 +41,7 @@ public class ItemList<T> extends ScrollPanel {
     private Consumer<T> onPress;
     private boolean outlined;
     private boolean highlightRows;
+    private DragGroup<T> dragGroup;
     private Predicate<T> marked = item -> false;
     private Entry selected;
     private long clickedAt;
@@ -87,6 +88,11 @@ public class ItemList<T> extends ScrollPanel {
 
     public ItemList<T> setHighlightRows(boolean highlightRows) {
         this.highlightRows = highlightRows;
+        return this;
+    }
+
+    public ItemList<T> setDragGroup(DragGroup<T> dragGroup) {
+        this.dragGroup = dragGroup;
         return this;
     }
 
@@ -262,6 +268,12 @@ public class ItemList<T> extends ScrollPanel {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        if (this.dragGroup != null) this.dragGroup.tick();
+    }
+
+    @Override
     public boolean isFocusable() {
         return this.isSelectable();
     }
@@ -321,7 +333,7 @@ public class ItemList<T> extends ScrollPanel {
         }
 
         private boolean isClickable() {
-            return ItemList.this.isSelectable() || ItemList.this.onPress != null;
+            return ItemList.this.isSelectable() || ItemList.this.onPress != null || ItemList.this.dragGroup != null && ItemList.this.dragGroup.canDrag(this.item);
         }
 
         @Override
@@ -353,8 +365,12 @@ public class ItemList<T> extends ScrollPanel {
 
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            if (button != 0 || !this.isClickable()) return false;
             ItemList<T> list = ItemList.this;
+            if (button == 0 && list.dragGroup != null) {
+                list.dragGroup.press(this.item, this.toScreenX(mouseX), this.toScreenY(mouseY));
+                return true;
+            }
+            if (button != 0 || !this.isClickable()) return false;
             long now = Util.getMeasuringTimeMs();
             boolean wasSelected = list.selected == this;
             boolean opens = wasSelected && list.onOpen != null && now - list.clickedAt <= 500;
@@ -370,6 +386,20 @@ public class ItemList<T> extends ScrollPanel {
         }
 
         @Override
+        public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+            if (ItemList.this.dragGroup == null) return false;
+            ItemList.this.dragGroup.drag(this.toScreenX(mouseX), this.toScreenY(mouseY));
+            return true;
+        }
+
+        @Override
+        public boolean mouseReleased(double mouseX, double mouseY, int button) {
+            if (ItemList.this.dragGroup == null || !ItemList.this.dragGroup.release()) return false;
+            playClickSound();
+            return true;
+        }
+
+        @Override
         protected void renderSelf(UIRenderer renderer, int mouseX, int mouseY, float delta) {
             boolean outlined = ItemList.this.outlined;
             int inset = outlined ? 1 : 0;
@@ -378,7 +408,8 @@ public class ItemList<T> extends ScrollPanel {
             float right = this.x + this.width - inset * 2;
             float bottom = this.y + this.height - inset;
             float hover = this.highlight.get();
-            boolean selected = ItemList.this.selected == this || ItemList.this.marked.test(this.item);
+            boolean dragSelected = ItemList.this.dragGroup != null && ItemList.this.dragGroup.isSelected(this.item);
+            boolean selected = ItemList.this.selected == this || dragSelected || ItemList.this.marked.test(this.item);
             if (selected) {
                 renderer.fill(left, top, right, bottom, Colors.withAlpha(Palette.WHITE, 0.27F));
                 renderer.fill(left, top, left + BAR_SIZE, bottom, Palette.SHINY_GREEN);

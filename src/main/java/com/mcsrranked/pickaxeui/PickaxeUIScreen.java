@@ -305,8 +305,15 @@ public abstract class PickaxeUIScreen extends Screen {
         return vanillaY * this.height / this.client.getWindow().getScaledHeight();
     }
 
+    public Component contentAt(double mouseX, double mouseY) {
+        return componentAt(this.root, mouseX, mouseY);
+    }
+
     private Component targetAt(double mouseX, double mouseY) {
-        Container layer = this.popups.hasChildren() ? this.popups : this.root;
+        return componentAt(this.popups.hasChildren() ? this.popups : this.root, mouseX, mouseY);
+    }
+
+    private static Component componentAt(Container layer, double mouseX, double mouseY) {
         Component hit = layer.componentAt(mouseX, mouseY);
         return hit == layer ? null : hit;
     }
