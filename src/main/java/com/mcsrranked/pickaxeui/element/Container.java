@@ -63,9 +63,13 @@ public abstract class Container extends Component {
         MatrixStack matrices = renderer.getMatrices();
         matrices.push();
         matrices.translate(contentX, contentY, 0);
+        float alpha = renderer.getAlpha();
         for (Component child : this.children) {
-            if (child.isVisible() && this.isInView(child)) child.render(renderer, localMouseX, localMouseY, delta);
+            if (!child.isVisible() || child.getAlpha() == 0 || !this.isInView(child)) continue;
+            renderer.setAlpha(alpha * child.getAlpha());
+            child.render(renderer, localMouseX, localMouseY, delta);
         }
+        renderer.setAlpha(alpha);
         matrices.pop();
     }
 

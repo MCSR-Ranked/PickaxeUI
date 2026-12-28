@@ -19,6 +19,7 @@ public abstract class Component {
     protected float height;
     private boolean visible = true;
     private boolean active = true;
+    private float alpha = 1;
     private boolean hovered;
     private boolean focused;
     private final AnimatedValue hover = new AnimatedValue(0);
@@ -64,6 +65,15 @@ public abstract class Component {
 
     public Component setActive(boolean active) {
         this.active = active;
+        return this;
+    }
+
+    public float getAlpha() {
+        return this.alpha;
+    }
+
+    public Component setAlpha(float alpha) {
+        this.alpha = Math.max(0, Math.min(1, alpha));
         return this;
     }
 
