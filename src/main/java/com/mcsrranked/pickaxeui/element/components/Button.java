@@ -1,23 +1,19 @@
 package com.mcsrranked.pickaxeui.element.components;
 
 import com.mcsrranked.pickaxeui.element.Component;
-import com.mcsrranked.pickaxeui.render.Colors;
-import com.mcsrranked.pickaxeui.render.Edge;
-import com.mcsrranked.pickaxeui.render.Icon;
-import com.mcsrranked.pickaxeui.render.Palette;
-import com.mcsrranked.pickaxeui.render.UIRenderer;
+import com.mcsrranked.pickaxeui.render.*;
 import com.mcsrranked.pickaxeui.theme.Theme;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.text.Text;
+import net.minecraft.util.Util;
 
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
+import java.util.function.*;
 
 public class Button extends Component {
 
     protected static final int BAR_SIZE = 2;
     private static final int ICON_GAP = 4;
+    private static final int MESSAGE_MS = 1500;
 
     private final Label label;
     private Icon icon;
@@ -31,6 +27,8 @@ public class Button extends Component {
     private int barColor = Palette.SHINY_GREEN;
     private BooleanSupplier selected;
     private Consumer<Button> onPress = button -> {};
+    private Label message;
+    private long messageEnd;
 
     public Button(Text text) {
         this.label = new Label(text).setAlign(Label.Align.CENTER);
@@ -98,6 +96,15 @@ public class Button extends Component {
         return this;
     }
 
+    public void showMessage(Text message) {
+        this.message = new Label(Colors.text(message.shallowCopy(), Palette.YELLOW)).setAlign(Label.Align.CENTER);
+        this.messageEnd = Util.getMeasuringTimeMs() + MESSAGE_MS;
+    }
+
+    public boolean isShowingMessage() {
+        return this.message != null && Util.getMeasuringTimeMs() < this.messageEnd;
+    }
+
     public Edge getAnchor() {
         return this.anchor;
     }
@@ -161,7 +168,10 @@ public class Button extends Component {
                 renderer.fill(right - BAR_SIZE, this.y, right, bottom, bar);
                 break;
         }
-        if (this.content == null) {
+        if (this.isShowingMessage()) {
+            this.message.setBounds(this.x + 4 - this.anchor.getDx(), this.y - this.anchor.getDy(), this.width - 8, this.height);
+            this.message.render(renderer, mouseX, mouseY, delta);
+        } else if (this.content == null) {
             this.renderLabel(renderer, mouseX, mouseY, delta);
         } else {
             this.content.setBounds(this.x + this.contentInset - this.anchor.getDx(), this.y - this.anchor.getDy(), this.width - this.contentInset * 2, this.height);

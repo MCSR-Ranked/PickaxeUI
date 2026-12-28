@@ -22,6 +22,8 @@ public class ButtonPage extends TestPage {
     private Button webImageButton;
     private Button contentButton;
     private Button inactiveContentButton;
+    private Button exportButton;
+    private Button copyButton;
 
     public ButtonPage() {
         super("Buttons");
@@ -51,6 +53,11 @@ public class ButtonPage extends TestPage {
                 .addCell(new IconLabel(Icon.item(new ItemStack(Items.CRAFTING_TABLE))), 16)
                 .addCell(new Label(new LiteralText("Greyed out"))), 6));
         this.inactiveContentButton.setActive(false);
+        this.exportButton = this.add(new Button(new LiteralText("Export")).setIcon(Icon.DOWNLOAD).setOnPress(button -> button.showMessage(new LiteralText("Exported!"))));
+        this.copyButton = this.add(new Button(new LiteralText("Copy")).setOnPress(button -> {
+            button.showMessage(new LiteralText("Copied!"));
+            button.setActive(false);
+        }));
     }
 
     @Override
@@ -69,5 +76,7 @@ public class ButtonPage extends TestPage {
         this.webImageButton.setBounds(x + 318, y + 142, 100, 56);
         this.contentButton.setBounds(x + 318, y + 204, 100, 32);
         this.inactiveContentButton.setBounds(x + 318, y + 242, 100, 32);
+        this.exportButton.setBounds(x + 6, y + 268, 90, 20);
+        this.copyButton.setBounds(x + 110, y + 268, 50, 20);
     }
 }
