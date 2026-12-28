@@ -40,6 +40,7 @@ public class ItemList<T> extends ScrollPanel {
     private Consumer<T> onOpen;
     private Consumer<T> onPress;
     private boolean outlined;
+    private boolean highlightRows;
     private Predicate<T> marked = item -> false;
     private Entry selected;
     private long clickedAt;
@@ -81,6 +82,11 @@ public class ItemList<T> extends ScrollPanel {
 
     public ItemList<T> setOutlined(boolean outlined) {
         this.outlined = outlined;
+        return this;
+    }
+
+    public ItemList<T> setHighlightRows(boolean highlightRows) {
+        this.highlightRows = highlightRows;
         return this;
     }
 
@@ -342,7 +348,7 @@ public class ItemList<T> extends ScrollPanel {
         @Override
         public void updateHover(Component hovered) {
             super.updateHover(hovered);
-            this.highlight.animateTo((this.isClickable() || ItemList.this.outlined) && this.isActive() && this.isSelfOrParentOf(hovered) ? 1 : 0, 50);
+            this.highlight.animateTo((this.isClickable() || ItemList.this.outlined || ItemList.this.highlightRows) && this.isActive() && this.isSelfOrParentOf(hovered) ? 1 : 0, 50);
         }
 
         @Override
@@ -377,11 +383,11 @@ public class ItemList<T> extends ScrollPanel {
                 renderer.fill(left, top, right, bottom, Colors.withAlpha(Palette.WHITE, 0.27F));
                 renderer.fill(left, top, left + BAR_SIZE, bottom, Palette.SHINY_GREEN);
                 left += BAR_SIZE;
-            } else if (outlined) {
+            } else if (outlined || ItemList.this.highlightRows) {
                 renderer.fill(left, top, right, bottom, Colors.withAlpha(Palette.WHITE, 0.1F * hover));
             }
             float rest = selected || outlined ? 0.15F : 0;
-            float outline = rest + (1 - rest) * hover;
+            float outline = outlined || this.isClickable() ? rest + (1 - rest) * hover : rest;
             if (outline > 0) {
                 renderer.outline(left, top, right, bottom)
                         .gradient(Colors.withAlpha(Palette.WHITE, outline), Colors.withAlpha(Palette.SMOKE, outline))
