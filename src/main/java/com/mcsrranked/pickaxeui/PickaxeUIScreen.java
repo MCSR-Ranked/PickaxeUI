@@ -97,6 +97,9 @@ public abstract class PickaxeUIScreen extends Screen {
         return this.popups.hasChildren();
     }
 
+    protected void onPopupDismissed() {
+    }
+
     protected boolean isMouseBlocked(double mouseX, double mouseY) {
         return false;
     }
@@ -196,6 +199,7 @@ public abstract class PickaxeUIScreen extends Screen {
         Component target = this.targetAt(mouseX, mouseY);
         if (target == null && this.popups.hasChildren()) {
             this.closeTopPopup();
+            this.onPopupDismissed();
             return true;
         }
         Component focusTarget = target;
@@ -258,6 +262,7 @@ public abstract class PickaxeUIScreen extends Screen {
         if (repeated && !REPEATING_KEYS.contains(keyCode)) return true;
         if (keyCode == GLFW.GLFW_KEY_ESCAPE && this.popups.hasChildren()) {
             this.closeTopPopup();
+            this.onPopupDismissed();
             return true;
         }
         if (this.focused != null) {

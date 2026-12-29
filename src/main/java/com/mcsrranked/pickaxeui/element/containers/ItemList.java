@@ -39,6 +39,7 @@ public class ItemList<T> extends ScrollPanel {
     private Consumer<T> onSelect;
     private Consumer<T> onOpen;
     private Consumer<T> onPress;
+    private Predicate<T> pressable = item -> true;
     private boolean outlined;
     private boolean highlightRows;
     private DragGroup<T> dragGroup;
@@ -78,6 +79,11 @@ public class ItemList<T> extends ScrollPanel {
 
     public ItemList<T> setOnPress(Consumer<T> onPress) {
         this.onPress = onPress;
+        return this;
+    }
+
+    public ItemList<T> setPressable(Predicate<T> pressable) {
+        this.pressable = pressable;
         return this;
     }
 
@@ -332,8 +338,12 @@ public class ItemList<T> extends ScrollPanel {
             this.setVisible(ItemList.this.filter.test(item));
         }
 
+        private boolean isPressable() {
+            return ItemList.this.onPress != null && ItemList.this.pressable.test(this.item);
+        }
+
         private boolean isClickable() {
-            return ItemList.this.isSelectable() || ItemList.this.onPress != null || ItemList.this.dragGroup != null && ItemList.this.dragGroup.canDrag(this.item);
+            return ItemList.this.isSelectable() || this.isPressable() || ItemList.this.dragGroup != null && ItemList.this.dragGroup.canDrag(this.item);
         }
 
         @Override
@@ -374,13 +384,14 @@ public class ItemList<T> extends ScrollPanel {
             long now = Util.getMeasuringTimeMs();
             boolean wasSelected = list.selected == this;
             boolean opens = wasSelected && list.onOpen != null && now - list.clickedAt <= 500;
-            if (!wasSelected || opens || list.onPress != null) {
+            boolean presses = this.isPressable();
+            if (!wasSelected || opens || presses) {
                 playClickSound();
             }
 
             if (list.isSelectable() && !wasSelected) list.select(this);
             list.clickedAt = opens ? 0 : now;
-            if (list.onPress != null) list.onPress.accept(this.item);
+            if (presses) list.onPress.accept(this.item);
             if (opens) list.onOpen.accept(this.item);
             return true;
         }
