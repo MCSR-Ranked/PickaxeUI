@@ -22,10 +22,10 @@ public final class HotbarBadges {
         if (!shown || client.player == null) return;
         boolean offhand = !client.player.getOffHandStack().isEmpty();
         float width = LEFT.getContentWidth();
-        int y = FixedScale.getHeight() - Badge.HEIGHT - 2;
-        LEFT.setBounds(FixedScale.getHotbarLeft(offhand) - 4 - width, y, width, Badge.HEIGHT);
-        RIGHT.setBounds(FixedScale.getHotbarRight(offhand) + 4, y, RIGHT.getContentWidth(), Badge.HEIGHT);
-        FixedScale.draw(matrices, renderer -> {
+        int y = FixedScale.NORMAL.getHeight() - Badge.HEIGHT - 2;
+        LEFT.setBounds(FixedScale.NORMAL.getHotbarLeft(offhand) - 4 - width, y, width, Badge.HEIGHT);
+        RIGHT.setBounds(FixedScale.NORMAL.getHotbarRight(offhand) + 4, y, RIGHT.getContentWidth(), Badge.HEIGHT);
+        FixedScale.NORMAL.draw(matrices, renderer -> {
             LEFT.render(renderer, -1, -1, delta);
             RIGHT.render(renderer, -1, -1, delta);
         });

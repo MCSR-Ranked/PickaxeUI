@@ -37,6 +37,7 @@ public abstract class PickaxeUIScreen extends Screen {
     private Component defaultFocus;
     private final Set<Integer> heldKeys = new HashSet<>();
     private boolean built;
+    private FixedScale scale = FixedScale.NORMAL;
     private int uiScale = 1;
     private Icon background;
     private float backgroundDim;
@@ -57,6 +58,10 @@ public abstract class PickaxeUIScreen extends Screen {
 
     protected <T extends Component> T add(T component) {
         return this.root.add(component);
+    }
+
+    public void setScale(FixedScale scale) {
+        this.scale = scale;
     }
 
     public void setBackground(Icon background, float dim) {
@@ -115,8 +120,8 @@ public abstract class PickaxeUIScreen extends Screen {
         for (int key = GLFW.GLFW_KEY_SPACE; key <= GLFW.GLFW_KEY_LAST; key++) {
             if (InputUtil.isKeyPressed(window.getHandle(), key)) this.heldKeys.add(key);
         }
-        this.uiScale = FixedScale.get();
-        super.init(client, FixedScale.getWidth(), FixedScale.getHeight());
+        this.uiScale = this.scale.get();
+        super.init(client, this.scale.getWidth(), this.scale.getHeight());
     }
 
     @Override
@@ -146,8 +151,8 @@ public abstract class PickaxeUIScreen extends Screen {
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         Window window = this.client.getWindow();
         float factor = (float) (this.uiScale / window.getScaleFactor());
-        double preciseMouseX = FixedScale.getMouseX();
-        double preciseMouseY = FixedScale.getMouseY();
+        double preciseMouseX = this.scale.getMouseX();
+        double preciseMouseY = this.scale.getMouseY();
         int uiMouseX = (int) Math.floor(preciseMouseX);
         int uiMouseY = (int) Math.floor(preciseMouseY);
 

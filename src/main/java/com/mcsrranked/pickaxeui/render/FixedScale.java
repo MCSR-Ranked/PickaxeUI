@@ -8,60 +8,60 @@ import net.minecraft.util.Arm;
 
 import java.util.function.Consumer;
 
-public final class FixedScale {
+public enum FixedScale {
+    NORMAL,
+    COMPACT;
 
     private static final int HOTBAR_HALF_WIDTH = 91;
     private static final int OFFHAND_WIDTH = 29;
-
-    private FixedScale() {
-    }
 
     private static Window getWindow() {
         return MinecraftClient.getInstance().getWindow();
     }
 
-    public static int get() {
+    public int get() {
         double fit = Math.min(getWindow().getFramebufferWidth() / 640.0, getWindow().getFramebufferHeight() / 360.0);
-        return Math.max(1, (int) Math.floor(fit / 0.9));
+        int normal = Math.max(1, (int) Math.floor(fit / 0.9));
+        return this == NORMAL || normal <= 2 ? normal : Math.max(2, (int) Math.round(fit * 2 / 3));
     }
 
-    public static int getWidth() {
-        return getWindow().getFramebufferWidth() / get();
+    public int getWidth() {
+        return getWindow().getFramebufferWidth() / this.get();
     }
 
-    public static int getHeight() {
-        return getWindow().getFramebufferHeight() / get();
+    public int getHeight() {
+        return getWindow().getFramebufferHeight() / this.get();
     }
 
-    public static double getMouseX() {
+    public double getMouseX() {
         double mouseX = MinecraftClient.getInstance().mouse.getX();
-        return Math.floor(mouseX * getWindow().getFramebufferWidth() / getWindow().getWidth()) / get();
+        return Math.floor(mouseX * getWindow().getFramebufferWidth() / getWindow().getWidth()) / this.get();
     }
 
-    public static double getMouseY() {
+    public double getMouseY() {
         double mouseY = MinecraftClient.getInstance().mouse.getY();
-        return Math.floor(mouseY * getWindow().getFramebufferHeight() / getWindow().getHeight()) / get();
+        return Math.floor(mouseY * getWindow().getFramebufferHeight() / getWindow().getHeight()) / this.get();
     }
 
-    public static double fromGuiScale(double position) {
-        return position * getWindow().getScaleFactor() / get();
+    public double fromGuiScale(double position) {
+        return position * getWindow().getScaleFactor() / this.get();
     }
 
-    public static int getHotbarLeft(boolean offhand) {
+    public int getHotbarLeft(boolean offhand) {
         boolean onLeft = MinecraftClient.getInstance().options.mainArm == Arm.RIGHT;
-        return (int) Math.floor(fromGuiScale(getWindow().getScaledWidth() / 2 - HOTBAR_HALF_WIDTH - (offhand && onLeft ? OFFHAND_WIDTH : 0)));
+        return (int) Math.floor(this.fromGuiScale(getWindow().getScaledWidth() / 2 - HOTBAR_HALF_WIDTH - (offhand && onLeft ? OFFHAND_WIDTH : 0)));
     }
 
-    public static int getHotbarRight(boolean offhand) {
+    public int getHotbarRight(boolean offhand) {
         boolean onRight = MinecraftClient.getInstance().options.mainArm == Arm.LEFT;
-        return (int) Math.ceil(fromGuiScale(getWindow().getScaledWidth() / 2 + HOTBAR_HALF_WIDTH + (offhand && onRight ? OFFHAND_WIDTH : 0)));
+        return (int) Math.ceil(this.fromGuiScale(getWindow().getScaledWidth() / 2 + HOTBAR_HALF_WIDTH + (offhand && onRight ? OFFHAND_WIDTH : 0)));
     }
 
-    public static void draw(MatrixStack matrices, Consumer<UIRenderer> draw) {
-        float factor = (float) (get() / getWindow().getScaleFactor());
+    public void draw(MatrixStack matrices, Consumer<UIRenderer> draw) {
+        float factor = (float) (this.get() / getWindow().getScaleFactor());
         RenderSystem.pushMatrix();
         RenderSystem.scalef(factor, factor, 1);
-        draw.accept(new UIRenderer(matrices, MinecraftClient.getInstance().textRenderer, get()));
+        draw.accept(new UIRenderer(matrices, MinecraftClient.getInstance().textRenderer, this.get()));
         RenderSystem.popMatrix();
         RenderSystem.enableAlphaTest();
     }
