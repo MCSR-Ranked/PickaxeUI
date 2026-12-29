@@ -1,9 +1,11 @@
 package com.mcsrranked.test.page;
 
-import com.mcsrranked.pickaxeui.element.components.Dropdown;
-import com.mcsrranked.pickaxeui.element.components.Label;
+import com.mcsrranked.pickaxeui.element.components.*;
 import com.mcsrranked.pickaxeui.element.containers.Panel;
 import com.mcsrranked.pickaxeui.render.Edge;
+import com.mcsrranked.pickaxeui.render.Icon;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.text.LiteralText;
 
 import java.util.Arrays;
@@ -18,7 +20,7 @@ public class DropdownPage extends TestPage {
             "Filtered seed with a shipwreck",
             "Short");
 
-    private final Label[] labels = new Label[6];
+    private final Label[] labels = new Label[8];
     private Dropdown<String> down;
     private Dropdown<String> longValues;
     private Dropdown<String> leftAnchor;
@@ -26,6 +28,10 @@ public class DropdownPage extends TestPage {
     private Dropdown<String> up;
     private Panel panel;
     private Dropdown<String> inPanel;
+    private Dropdown<String> withIcons;
+    private PopupButton popupButton;
+    private Dropdown<String> inPopup;
+    private Button popupClose;
 
     public DropdownPage() {
         super("Dropdowns");
@@ -33,7 +39,7 @@ public class DropdownPage extends TestPage {
 
     @Override
     public void build() {
-        String[] names = {"Opens down", "Long values", "In a panel", "Left anchor", "Disabled", "Opens up"};
+        String[] names = {"Opens down", "Long values", "In a panel", "Left anchor", "Disabled", "Opens up", "Popup button", "With icons"};
         for (int i = 0; i < names.length; i++) {
             this.labels[i] = this.add(new Label(new LiteralText(names[i])).setStyle(Label.Style.SECONDARY));
         }
@@ -49,6 +55,16 @@ public class DropdownPage extends TestPage {
 
         this.panel = this.add(new Panel().setTitle(new LiteralText("Match")));
         this.inPanel = this.panel.add(this.dropdown(SEEDS));
+
+        Icon[] icons = {Icon.item(new ItemStack(Items.DIAMOND)).withSize(8, 8), Icon.item(new ItemStack(Items.ENDER_EYE)).withSize(8, 8), Icon.item(new ItemStack(Items.CHEST)).withSize(8, 8), Icon.CLOCK};
+        this.withIcons = this.add(this.dropdown(MODES).setIcons(option -> icons[MODES.indexOf(option)]));
+
+        Panel popup = new Panel().setTitle(new LiteralText("Popup")).setBorder(true).setBlur(true);
+        this.inPopup = popup.add(this.dropdown(SEEDS));
+        this.popupClose = popup.add(new Button(new LiteralText("Close")));
+        this.popupButton = this.add(new PopupButton(new LiteralText("Open"), popup, 112, 72));
+        this.popupButton.setAnchor(Edge.BOTTOM);
+        this.popupClose.setOnPress(button -> this.popupButton.toggle());
     }
 
     private Dropdown<String> dropdown(List<String> options) {
@@ -64,7 +80,9 @@ public class DropdownPage extends TestPage {
                 {x + 240, y},
                 {x, y + 50},
                 {x + 120, y + 50},
-                {x, y + height - 32}
+                {x, y + height - 32},
+                {x + 120, y + height - 32},
+                {x + 240, y + 70}
         };
         for (int i = 0; i < spots.length; i++) {
             this.labels[i].setBounds(spots[i][0], spots[i][1], 100, 10);
@@ -76,5 +94,9 @@ public class DropdownPage extends TestPage {
         this.leftAnchor.setBounds(x, y + 62, 100, 20);
         this.disabled.setBounds(x + 120, y + 62, 100, 20);
         this.up.setBounds(x, y + height - 20, 100, 20);
+        this.popupButton.setBounds(x + 120, y + height - 20, 100, 20);
+        this.inPopup.setBounds(0, 0, 100, 20);
+        this.popupClose.setBounds(0, 24, 100, 20);
+        this.withIcons.setBounds(x + 240, y + 82, 100, 20);
     }
 }

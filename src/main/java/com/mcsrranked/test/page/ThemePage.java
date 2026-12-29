@@ -1,16 +1,11 @@
 package com.mcsrranked.test.page;
 
-import com.mcsrranked.pickaxeui.element.components.Button;
-import com.mcsrranked.pickaxeui.element.components.Dropdown;
-import com.mcsrranked.pickaxeui.element.components.Label;
-import com.mcsrranked.pickaxeui.element.components.Slider;
-import com.mcsrranked.pickaxeui.element.components.Toggle;
-import com.mcsrranked.pickaxeui.render.Edge;
-import com.mcsrranked.pickaxeui.render.Icon;
-import com.mcsrranked.pickaxeui.render.UIRenderer;
+import com.mcsrranked.pickaxeui.element.components.*;
+import com.mcsrranked.pickaxeui.render.*;
 import com.mcsrranked.pickaxeui.theme.FallingSnow;
 import com.mcsrranked.pickaxeui.theme.Theme;
 import com.mcsrranked.pickaxeui.theme.WinterTheme;
+import com.mcsrranked.test.HotbarBadges;
 import com.mcsrranked.test.TestScreen;
 import net.minecraft.text.LiteralText;
 
@@ -25,6 +20,8 @@ public class ThemePage extends TestPage {
     private Toggle falling;
     private Label backgroundLabel;
     private Toggle background;
+    private Label badgesLabel;
+    private Toggle badges;
     private boolean showFalling;
     private Button wide;
     private Button tall;
@@ -42,6 +39,8 @@ public class ThemePage extends TestPage {
         this.falling = this.add(new Toggle(() -> this.showFalling, on -> this.showFalling = on));
         this.backgroundLabel = this.add(new Label(new LiteralText("Background image")).setStyle(Label.Style.SECONDARY));
         this.background = this.add(new Toggle(() -> TestScreen.imageShown, on -> TestScreen.imageShown = on));
+        this.badgesLabel = this.add(new Label(new LiteralText("Hotbar badges")).setStyle(Label.Style.SECONDARY));
+        this.badges = this.add(new Toggle(() -> HotbarBadges.shown, on -> HotbarBadges.shown = on));
         this.wide = this.add(new Button(new LiteralText("Wide")));
         this.tall = this.add(new Button(new LiteralText("Tall")));
 
@@ -79,6 +78,8 @@ public class ThemePage extends TestPage {
         this.falling.setBounds(x + 228, y, 40, 20);
         this.backgroundLabel.setBounds(x + 288, y, 90, 20);
         this.background.setBounds(x + 382, y, 40, 20);
+        this.badgesLabel.setBounds(x, y + 136, 100, 20);
+        this.badges.setBounds(x + 104, y + 136, 40, 20);
         this.wide.setBounds(x, y + 32, 308, 20);
         for (int i = 0; i < this.buttons.length; i++) {
             this.buttons[i].setBounds(x + i % 3 * 104, y + 56 + i / 3 * 24, 100, 20);

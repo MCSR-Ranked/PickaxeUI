@@ -4,10 +4,7 @@ import com.mcsrranked.pickaxeui.element.Component;
 import com.mcsrranked.pickaxeui.element.Container;
 import com.mcsrranked.pickaxeui.element.components.Tooltip;
 import com.mcsrranked.pickaxeui.element.containers.ScrollPanel;
-import com.mcsrranked.pickaxeui.render.Colors;
-import com.mcsrranked.pickaxeui.render.Icon;
-import com.mcsrranked.pickaxeui.render.Palette;
-import com.mcsrranked.pickaxeui.render.UIRenderer;
+import com.mcsrranked.pickaxeui.render.*;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
@@ -17,11 +14,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public abstract class PickaxeUIScreen extends Screen {
 
@@ -33,7 +26,8 @@ public abstract class PickaxeUIScreen extends Screen {
 
     private final Screen parent;
     private final Container root = new Layer();
-    private final Container popups = new Layer();
+    private final Layer popups = new Layer();
+    private final Map<Component, Runnable> popupListeners = new HashMap<>();
     private final Tooltip tooltip = new Tooltip();
     private Component pressed;
     private int pressedButton;
@@ -71,15 +65,31 @@ public abstract class PickaxeUIScreen extends Screen {
     }
 
     public void openPopup(Component popup) {
+        this.openPopup(popup, null);
+    }
+
+    public void openPopup(Component popup, Runnable onClose) {
         this.popups.add(popup);
+        if (onClose != null) this.popupListeners.put(popup, onClose);
     }
 
     public void closePopup(Component popup) {
-        this.popups.remove(popup);
+        while (popup.getParent() == this.popups) this.closeTopPopup();
     }
 
     public void closePopups() {
-        this.popups.clear();
+        while (this.popups.hasChildren()) this.closeTopPopup();
+    }
+
+    private void closeTopPopup() {
+        Component popup = this.popups.getTop();
+        this.popups.remove(popup);
+        Runnable onClose = this.popupListeners.remove(popup);
+        if (onClose != null) onClose.run();
+    }
+
+    public boolean hasPopups() {
+        return this.popups.hasChildren();
     }
 
     public void focus(Component component) {
@@ -101,9 +111,8 @@ public abstract class PickaxeUIScreen extends Screen {
         for (int key = GLFW.GLFW_KEY_SPACE; key <= GLFW.GLFW_KEY_LAST; key++) {
             if (InputUtil.isKeyPressed(window.getHandle(), key)) this.heldKeys.add(key);
         }
-        double fit = Math.min(window.getFramebufferWidth() / 640.0, window.getFramebufferHeight() / 360.0);
-        this.uiScale = Math.max(1, (int) Math.floor(fit / 0.9));
-        super.init(client, window.getFramebufferWidth() / this.uiScale, window.getFramebufferHeight() / this.uiScale);
+        this.uiScale = FixedScale.get();
+        super.init(client, FixedScale.getWidth(), FixedScale.getHeight());
     }
 
     @Override
@@ -177,7 +186,7 @@ public abstract class PickaxeUIScreen extends Screen {
         if (this.pressed != null && button != this.pressedButton) return true;
         Component target = this.targetAt(mouseX, mouseY);
         if (target == null && this.popups.hasChildren()) {
-            this.closePopups();
+            this.closeTopPopup();
             return true;
         }
         Component focusTarget = target;
@@ -238,7 +247,7 @@ public abstract class PickaxeUIScreen extends Screen {
         boolean repeated = !this.heldKeys.add(keyCode);
         if (repeated && !REPEATING_KEYS.contains(keyCode)) return true;
         if (keyCode == GLFW.GLFW_KEY_ESCAPE && this.popups.hasChildren()) {
-            this.closePopups();
+            this.closeTopPopup();
             return true;
         }
         if (this.focused != null) {
@@ -275,7 +284,7 @@ public abstract class PickaxeUIScreen extends Screen {
 
     private void cycleFocus(boolean forward) {
         List<Component> focusable = new ArrayList<>();
-        this.root.collectFocusable(focusable);
+        (this.popups.hasChildren() ? this.popups.getTop() : this.root).collectFocusable(focusable);
         if (focusable.isEmpty()) return;
         int index = focusable.indexOf(this.focused);
         int count = focusable.size();
@@ -310,7 +319,7 @@ public abstract class PickaxeUIScreen extends Screen {
     }
 
     private Component targetAt(double mouseX, double mouseY) {
-        return componentAt(this.popups.hasChildren() ? this.popups : this.root, mouseX, mouseY);
+        return this.popups.hasChildren() ? this.popups.getTop().componentAt(mouseX, mouseY) : componentAt(this.root, mouseX, mouseY);
     }
 
     private static Component componentAt(Container layer, double mouseX, double mouseY) {
@@ -319,6 +328,10 @@ public abstract class PickaxeUIScreen extends Screen {
     }
 
     private static class Layer extends Container {
+
+        private Component getTop() {
+            return this.getChildren().get(this.getChildren().size() - 1);
+        }
 
         @Override
         protected void renderSelf(UIRenderer renderer, int mouseX, int mouseY, float delta) {

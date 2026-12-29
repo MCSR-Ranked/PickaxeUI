@@ -3,9 +3,7 @@ package com.mcsrranked.pickaxeui.render;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.client.texture.TextureManager;
+import net.minecraft.client.texture.*;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -94,6 +92,13 @@ public final class Icon {
             Identifier texture = skin.get();
             renderer.texture(texture, x, y, x + width, y + height, 8 / 64F, 8 / 64F, 16 / 64F, 16 / 64F, color);
             renderer.texture(texture, x, y, x + width, y + height, 40 / 64F, 8 / 64F, 48 / 64F, 16 / 64F, color);
+        });
+    }
+
+    public static Icon sprite(Supplier<Sprite> sprite, float width, float height) {
+        return of(width, height, (renderer, x, y, drawWidth, drawHeight, color) -> {
+            Sprite current = sprite.get();
+            renderer.texture(current.getAtlas().getId(), x, y, x + drawWidth, y + drawHeight, current.getMinU(), current.getMinV(), current.getMaxU(), current.getMaxV(), color);
         });
     }
 

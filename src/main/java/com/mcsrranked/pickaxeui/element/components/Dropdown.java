@@ -3,10 +3,7 @@ package com.mcsrranked.pickaxeui.element.components;
 import com.mcsrranked.pickaxeui.PickaxeUIScreen;
 import com.mcsrranked.pickaxeui.element.Component;
 import com.mcsrranked.pickaxeui.element.containers.ScrollPanel;
-import com.mcsrranked.pickaxeui.render.Colors;
-import com.mcsrranked.pickaxeui.render.Edge;
-import com.mcsrranked.pickaxeui.render.Palette;
-import com.mcsrranked.pickaxeui.render.UIRenderer;
+import com.mcsrranked.pickaxeui.render.*;
 import com.mcsrranked.pickaxeui.theme.Theme;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -26,6 +23,7 @@ public class Dropdown<T> extends Button {
     private final Supplier<T> value;
     private final Consumer<T> onSelect;
     private final OptionList list = new OptionList();
+    private Function<T, Icon> icons;
     private Function<T, Text> formatter = option -> new LiteralText(String.valueOf(option));
 
     public Dropdown(List<T> options, Supplier<T> value, Consumer<T> onSelect) {
@@ -42,6 +40,11 @@ public class Dropdown<T> extends Button {
 
     public Dropdown<T> setFormatter(Function<T, Text> formatter) {
         this.formatter = formatter;
+        return this;
+    }
+
+    public Dropdown<T> setIcons(Function<T, Icon> icons) {
+        this.icons = icons;
         return this;
     }
 
@@ -82,6 +85,7 @@ public class Dropdown<T> extends Button {
 
     @Override
     public void render(UIRenderer renderer, int mouseX, int mouseY, float delta) {
+        if (this.icons != null) this.setIcon(this.icons.apply(this.value.get()));
         super.render(renderer, mouseX, mouseY, delta);
         boolean pointsUp = (this.getAnchor() == Edge.BOTTOM) != this.isOpen();
         float chevronX = this.x + this.width - 9 - this.getAnchor().getDx();
@@ -161,7 +165,13 @@ public class Dropdown<T> extends Button {
             }
 
             Theme.getCurrent().renderOption(renderer, this, selected);
-            this.label.setBounds(this.x + 6, this.y, this.width - 10, this.height);
+            float left = this.x + 6;
+            if (Dropdown.this.icons != null) {
+                Icon icon = Dropdown.this.icons.apply(this.option);
+                icon.draw(renderer, left, renderer.snap(this.y + (this.height - icon.getHeight()) / 2), Palette.WHITE, Palette.DARK);
+                left += icon.getWidth() + 4;
+            }
+            this.label.setBounds(left, this.y, this.x + this.width - 4 - left, this.height);
             this.label.setFade(selected ? 4 : 5, 3);
             this.label.render(renderer, mouseX, mouseY, delta);
         }

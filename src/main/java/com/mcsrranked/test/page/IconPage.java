@@ -1,20 +1,12 @@
 package com.mcsrranked.test.page;
 
 import com.mcsrranked.pickaxeui.element.Component;
-import com.mcsrranked.pickaxeui.element.components.Button;
-import com.mcsrranked.pickaxeui.element.components.Dropdown;
-import com.mcsrranked.pickaxeui.element.components.IconLabel;
-import com.mcsrranked.pickaxeui.element.components.InputField;
-import com.mcsrranked.pickaxeui.element.components.Label;
-import com.mcsrranked.pickaxeui.element.components.Slider;
-import com.mcsrranked.pickaxeui.element.components.Toggle;
-import com.mcsrranked.pickaxeui.render.Edge;
-import com.mcsrranked.pickaxeui.render.Icon;
-import com.mcsrranked.pickaxeui.render.Palette;
+import com.mcsrranked.pickaxeui.element.components.*;
+import com.mcsrranked.pickaxeui.render.*;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.DefaultSkinHelper;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.item.*;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.Identifier;
 
@@ -39,9 +31,10 @@ public class IconPage extends TestPage {
     private final Button[] sideButtons = new Button[SIDES.length];
     private final Button[] narrowButtons = new Button[NARROW_WIDTHS.length];
     private final IconLabel[] images = new IconLabel[ICONS.length + 1];
-    private final IconLabel[] textures = new IconLabel[ITEMS.length + 3];
+    private final IconLabel[] textures = new IconLabel[ITEMS.length + 4];
     private final Button[] itemButtons = new Button[2];
     private final IconLabel[] coveredItems = new IconLabel[ITEMS.length];
+    private final Badge[] badges = new Badge[2];
     private Dropdown<String> dropdown;
 
     public IconPage() {
@@ -95,6 +88,9 @@ public class IconPage extends TestPage {
             this.coveredItems[i] = this.add(new IconLabel(item));
         }
         this.textures[ITEMS.length + 2] = this.add(new IconLabel(head.withSize(16, 16)));
+        this.textures[ITEMS.length + 3] = this.add(new IconLabel(Icon.sprite(() -> MinecraftClient.getInstance().getStatusEffectSpriteManager().getSprite(StatusEffects.SPEED), 18, 18)));
+        this.badges[0] = this.add(new Badge(new LiteralText("Text badge")));
+        this.badges[1] = this.add(new Badge(new LiteralText("Icon badge")).setIcon(Icon.CLOCK).setBlur(true));
         this.itemButtons[0] = this.add(iconButton("Diamond", Icon.item(new ItemStack(Items.DIAMOND))));
         this.itemButtons[1] = this.add(iconButton("Small Ender Eye", Icon.item(new ItemStack(Items.ENDER_EYE)).withSize(8, 8)));
 
@@ -136,6 +132,8 @@ public class IconPage extends TestPage {
         layoutLine(this.images, x, y + 178, 20, 24);
         layoutLine(this.textures, x, y + 212, 20, 24);
         layoutLine(this.itemButtons, x, y + 236, 100, 104);
+        this.badges[0].setBounds(x, y + 262, this.badges[0].getContentWidth(), Badge.HEIGHT);
+        this.badges[1].setBounds(x + 104, y + 262, this.badges[1].getContentWidth(), Badge.HEIGHT);
         this.dropdown.setBounds(x + 220, y + 212, 120, 20);
         layoutLine(this.coveredItems, x + 220, y + 236, 20, 24);
     }

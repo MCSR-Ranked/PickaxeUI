@@ -16,7 +16,7 @@ public class InputFieldPage extends TestPage {
             "In a panel, hidden", "Highlight text"
     };
 
-    private static final String[] NUMBER_NAMES = {"Number, 0 to 100", "Number, 10 to 50", "Time, 0:10 to 60:00", "Time, can be empty"};
+    private static final String[] NUMBER_NAMES = {"Number, 0 to 100", "Number, 10 to 50", "Time, 0:10 to 60:00", "Time, can be empty", "Time with millis"};
 
     private final Label[] labels = new Label[NAMES.length];
     private final InputField[] fields = new InputField[NAMES.length];
@@ -55,7 +55,7 @@ public class InputFieldPage extends TestPage {
 
         this.fields[7] = this.add(new InputField().setText("gg @steve").setTextOverlay(InputFieldPage::highlightMentions));
 
-        int[] values = {5, 25, 600, 0};
+        int[] values = {5, 25, 600, 0, 754321};
         for (int i = 0; i < NUMBER_NAMES.length; i++) {
             int index = i;
             this.numberLabels[i] = this.add(new Label(new LiteralText(NUMBER_NAMES[i])).setStyle(Label.Style.SECONDARY));
@@ -65,6 +65,7 @@ public class InputFieldPage extends TestPage {
         this.numberFields[1] = this.add(new NumberField(() -> values[1], value -> values[1] = value).setRange(10, 50).setStep(5));
         this.numberFields[2] = this.add(new TimeField(() -> values[2], value -> values[2] = value).setRange(10, 3600));
         this.numberFields[3] = this.add(new TimeField(() -> values[3], value -> values[3] = value).setRange(10, 3600).setEmptyValue(0));
+        this.numberFields[4] = this.add(TimeField.ofMillis(() -> values[4], value -> values[4] = value));
         this.numberFields[3].setPlaceholder(new LiteralText("No limit"));
     }
 
@@ -89,10 +90,11 @@ public class InputFieldPage extends TestPage {
         this.labels[7].setBounds(x + 120, y + 100, 150, 10);
         this.fields[7].setBounds(x + 120, y + 112, 150, 20);
         for (int i = 0; i < NUMBER_NAMES.length; i++) {
-            int cellX = x + i * 116;
-            this.numberLabels[i].setBounds(cellX, y + 174, 108, 10);
-            this.numberFields[i].setBounds(cellX, y + 186, 60, 20);
-            this.valueLabels[i].setBounds(cellX, y + 210, 108, 10);
+            int cellX = i == 4 ? x + 290 : x + i * 116;
+            int cellY = i == 4 ? y + 100 : y + 174;
+            this.numberLabels[i].setBounds(cellX, cellY, 108, 10);
+            this.numberFields[i].setBounds(cellX, cellY + 12, i == 4 ? 80 : 60, 20);
+            this.valueLabels[i].setBounds(cellX, cellY + 36, 108, 10);
         }
     }
 }

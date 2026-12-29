@@ -215,7 +215,8 @@ public class Button extends Component {
         float top = this.y - this.anchor.getDy();
         float available = this.width - 8 - this.getTextInsetRight();
         if (this.icon != null) {
-            float contentWidth = Math.min(available, this.getContentWidth());
+            boolean iconOnly = this.label.getTextWidth() == 0;
+            float contentWidth = iconOnly ? this.icon.getWidth() : Math.min(available, this.getContentWidth());
             if (this.label.getAlign() == Label.Align.CENTER) left = renderer.snap(left + (available - contentWidth) / 2);
             float iconX = this.iconAfterText ? left + contentWidth - this.icon.getWidth() : left;
             float iconY = renderer.snap(top + (this.height - this.icon.getHeight()) / 2);
