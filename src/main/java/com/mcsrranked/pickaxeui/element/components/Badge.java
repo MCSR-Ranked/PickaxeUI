@@ -49,8 +49,9 @@ public class Badge extends Component {
         if (this.blur) renderer.blur(this.x, this.y, right, bottom);
         renderer.fill(this.x, this.y, right, bottom, Colors.withAlpha(Palette.REFRESH_BLACK, 0.5F));
         renderer.outline(this.x, this.y, right, bottom).color(Colors.withAlpha(Palette.SMOKE, 0.15F)).draw();
-        if (this.icon != null) this.icon.draw(renderer, this.x + PADDING, renderer.snap(this.y + (this.height - this.icon.getHeight()) / 2), Palette.WHITE, Palette.DARK);
-        this.label.setBounds(this.x + PADDING + this.getIconSpace(), this.y + 0.5F, this.width - PADDING * 2 - this.getIconSpace() + 1, this.height);
+        float left = renderer.snap(this.x + PADDING + Math.max(0, this.width - this.getContentWidth()) / 2);
+        if (this.icon != null) this.icon.draw(renderer, left, renderer.snap(this.y + (this.height - this.icon.getHeight()) / 2), Palette.WHITE, Palette.DARK);
+        this.label.setBounds(left + this.getIconSpace(), this.y + 0.5F, right - PADDING - left - this.getIconSpace() + 1, this.height);
         this.label.render(renderer, mouseX, mouseY, delta);
     }
 }

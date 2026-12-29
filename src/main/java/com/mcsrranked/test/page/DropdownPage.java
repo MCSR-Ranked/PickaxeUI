@@ -39,7 +39,7 @@ public class DropdownPage extends TestPage {
 
     @Override
     public void build() {
-        String[] names = {"Opens down", "Long values", "In a panel", "Left anchor", "Disabled", "Opens up", "Popup button", "With icons"};
+        String[] names = {"Opens down", "Long values", "In a panel", "Left anchor", "Disabled", "Opens up", "Popup button", "Icons, groups"};
         for (int i = 0; i < names.length; i++) {
             this.labels[i] = this.add(new Label(new LiteralText(names[i])).setStyle(Label.Style.SECONDARY));
         }
@@ -57,7 +57,7 @@ public class DropdownPage extends TestPage {
         this.inPanel = this.panel.add(this.dropdown(SEEDS));
 
         Icon[] icons = {Icon.item(new ItemStack(Items.DIAMOND)).withSize(8, 8), Icon.item(new ItemStack(Items.ENDER_EYE)).withSize(8, 8), Icon.item(new ItemStack(Items.CHEST)).withSize(8, 8), Icon.CLOCK};
-        this.withIcons = this.add(this.dropdown(MODES).setIcons(option -> icons[MODES.indexOf(option)]));
+        this.withIcons = this.add(this.dropdown(MODES).setIcons(option -> icons[MODES.indexOf(option)]).setGroups(option -> new LiteralText(MODES.indexOf(option) < 2 ? "Queue" : "Room")));
 
         Panel popup = new Panel().setTitle(new LiteralText("Popup")).setBorder(true).setBlur(true);
         this.inPopup = popup.add(this.dropdown(SEEDS));

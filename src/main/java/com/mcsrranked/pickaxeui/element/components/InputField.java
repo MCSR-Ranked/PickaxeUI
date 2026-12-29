@@ -58,6 +58,12 @@ public class InputField extends Component {
         return this;
     }
 
+    public InputField selectAll() {
+        this.anchor = 0;
+        this.caret = this.text.length();
+        return this;
+    }
+
     public int getCaret() {
         return this.caret;
     }
@@ -157,8 +163,7 @@ public class InputField extends Component {
         boolean word = Screen.hasControlDown();
         MinecraftClient client = MinecraftClient.getInstance();
         if (Screen.isSelectAll(keyCode)) {
-            this.anchor = 0;
-            this.caret = this.text.length();
+            this.selectAll();
             return true;
         }
         if (Screen.isCopy(keyCode)) {

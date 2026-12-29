@@ -24,6 +24,7 @@ public class Dropdown<T> extends Button {
     private final Consumer<T> onSelect;
     private final OptionList list = new OptionList();
     private Function<T, Icon> icons;
+    private Function<T, Text> groups;
     private Function<T, Text> formatter = option -> new LiteralText(String.valueOf(option));
 
     public Dropdown(List<T> options, Supplier<T> value, Consumer<T> onSelect) {
@@ -48,6 +49,15 @@ public class Dropdown<T> extends Button {
         return this;
     }
 
+    public Dropdown<T> setGroups(Function<T, Text> groups) {
+        this.groups = groups;
+        return this;
+    }
+
+    public Component getPopup() {
+        return this.list;
+    }
+
     public boolean isOpen() {
         return this.list.getParent() != null;
     }
@@ -66,11 +76,23 @@ public class Dropdown<T> extends Button {
         }
 
         this.list.clear();
+        T current = this.value.get();
+        Text group = null;
+        int rows = 0;
+        int currentRow = 0;
         for (T option : this.options) {
+            Text optionGroup = this.groups == null ? null : this.groups.apply(option);
+            if (optionGroup != null && !optionGroup.equals(group)) {
+                this.list.add(new Label(optionGroup).setStyle(Label.Style.HEADER));
+                rows++;
+            }
+            group = optionGroup;
+            if (Objects.equals(option, current)) currentRow = rows;
             this.list.add(new OptionRow(option));
+            rows++;
         }
-        this.list.setScroll((this.options.indexOf(this.value.get()) - 3) * ROW_HEIGHT);
-        float listHeight = Math.min(this.options.size(), MAX_ROWS) * ROW_HEIGHT + 2;
+        this.list.setScroll((currentRow - 3) * ROW_HEIGHT);
+        float listHeight = Math.min(rows, MAX_ROWS) * ROW_HEIGHT + 2;
         float screenX = (float) this.toScreenX(this.x);
         float screenY = (float) this.toScreenY(this.y);
         float roomBelow = screen.height - screenY - this.height;
@@ -107,7 +129,8 @@ public class Dropdown<T> extends Button {
             boolean fits = this.getChildren().size() * ROW_HEIGHT + 2 <= this.height;
             int index = 0;
             for (Component row : this.getChildren()) {
-                row.setBounds(0, index * ROW_HEIGHT, fits ? this.width - 2 : this.getContentWidth(), ROW_HEIGHT);
+                int inset = row instanceof Label ? 4 : 0;
+                row.setBounds(inset, index * ROW_HEIGHT, (fits ? this.width - 2 : this.getContentWidth()) - inset, ROW_HEIGHT);
                 index++;
             }
         }
@@ -166,8 +189,8 @@ public class Dropdown<T> extends Button {
 
             Theme.getCurrent().renderOption(renderer, this, selected);
             float left = this.x + 6;
-            if (Dropdown.this.icons != null) {
-                Icon icon = Dropdown.this.icons.apply(this.option);
+            Icon icon = Dropdown.this.icons == null ? null : Dropdown.this.icons.apply(this.option);
+            if (icon != null) {
                 icon.draw(renderer, left, renderer.snap(this.y + (this.height - icon.getHeight()) / 2), Palette.WHITE, Palette.DARK);
                 left += icon.getWidth() + 4;
             }

@@ -92,6 +92,10 @@ public abstract class PickaxeUIScreen extends Screen {
         return this.popups.hasChildren();
     }
 
+    protected boolean isMouseBlocked(double mouseX, double mouseY) {
+        return false;
+    }
+
     public void focus(Component component) {
         if (this.focused == component) return;
         if (this.focused != null) this.focused.setFocused(false);
@@ -142,15 +146,15 @@ public abstract class PickaxeUIScreen extends Screen {
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         Window window = this.client.getWindow();
         float factor = (float) (this.uiScale / window.getScaleFactor());
-        double preciseMouseX = Math.floor(this.client.mouse.getX() * window.getFramebufferWidth() / window.getWidth()) / this.uiScale;
-        double preciseMouseY = Math.floor(this.client.mouse.getY() * window.getFramebufferHeight() / window.getHeight()) / this.uiScale;
+        double preciseMouseX = FixedScale.getMouseX();
+        double preciseMouseY = FixedScale.getMouseY();
         int uiMouseX = (int) Math.floor(preciseMouseX);
         int uiMouseY = (int) Math.floor(preciseMouseY);
 
         RenderSystem.pushMatrix();
         RenderSystem.scalef(factor, factor, 1);
         this.renderBackground(matrices);
-        Component hovered = this.targetAt(preciseMouseX, preciseMouseY);
+        Component hovered = this.isMouseBlocked(preciseMouseX, preciseMouseY) ? null : this.targetAt(preciseMouseX, preciseMouseY);
         this.root.updateHover(hovered);
         this.popups.updateHover(hovered);
         UIRenderer renderer = new UIRenderer(matrices, this.textRenderer, this.uiScale);
@@ -183,7 +187,7 @@ public abstract class PickaxeUIScreen extends Screen {
     public boolean mouseClicked(double vanillaX, double vanillaY, int button) {
         double mouseX = this.toUiX(vanillaX);
         double mouseY = this.toUiY(vanillaY);
-        if (this.pressed != null && button != this.pressedButton) return true;
+        if (this.pressed != null && button != this.pressedButton || this.isMouseBlocked(mouseX, mouseY)) return true;
         Component target = this.targetAt(mouseX, mouseY);
         if (target == null && this.popups.hasChildren()) {
             this.closeTopPopup();
@@ -234,6 +238,7 @@ public abstract class PickaxeUIScreen extends Screen {
     public boolean mouseScrolled(double vanillaX, double vanillaY, double amount) {
         double mouseX = this.toUiX(vanillaX);
         double mouseY = this.toUiY(vanillaY);
+        if (this.isMouseBlocked(mouseX, mouseY)) return true;
         double sensitivity = this.client.options.mouseWheelSensitivity;
         if (sensitivity > 0) amount /= sensitivity;
         for (Component target = this.targetAt(mouseX, mouseY); target != null; target = target.getParent()) {

@@ -33,6 +33,16 @@ public final class FixedScale {
         return getWindow().getFramebufferHeight() / get();
     }
 
+    public static double getMouseX() {
+        double mouseX = MinecraftClient.getInstance().mouse.getX();
+        return Math.floor(mouseX * getWindow().getFramebufferWidth() / getWindow().getWidth()) / get();
+    }
+
+    public static double getMouseY() {
+        double mouseY = MinecraftClient.getInstance().mouse.getY();
+        return Math.floor(mouseY * getWindow().getFramebufferHeight() / getWindow().getHeight()) / get();
+    }
+
     public static double fromGuiScale(double position) {
         return position * getWindow().getScaleFactor() / get();
     }
